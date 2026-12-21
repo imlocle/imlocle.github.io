@@ -12,6 +12,7 @@ export default [
     ignores: [
       "node_modules",
       "dist",
+      "dist-ssr",
       "build",
       "coverage",
       ".env",

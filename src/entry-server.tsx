@@ -1,0 +1,24 @@
+import { renderToString } from "react-dom/server";
+
+import App from "@/App";
+import { loadPage } from "@/pageLoader";
+
+export { canonicalPages, notFound, legacyPaths, workDirectory } from "@/routes";
+export { legacyDestination } from "@/routes";
+export {
+  GITHUB_LINK,
+  LINKEDIN_LINK,
+  SITE_NAME,
+  SITE_URL,
+  THEME_COLOR,
+} from "@utils/constants";
+
+export async function render(path: string) {
+  const Page = await loadPage(path);
+  return renderToString(<App Page={Page} path={path} />);
+}
+
+export { experience } from "@data/experience";
+export { projects } from "@data/projects";
+export { stories } from "@data/stories";
+export { alfredEndpoint } from "@utils/requests";

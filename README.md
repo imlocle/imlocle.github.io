@@ -1,43 +1,21 @@
-# imlocle.com — Backend MVP & Cloud Engineering
+# imlocle.com
 
-This repository contains the source code for **imlocle.com**, a production-ready personal consulting website focused on backend engineering, cloud architecture, and fast MVP delivery.
+My personal site, with separate pages for professional experience and projects I build in my own time.
 
-The site presents a productized service offering ("Backend MVP in 14 Days"), showcases real client and technical work, and serves as both a professional brand and a functional business website.
+## Development
 
----
+Use Node 22.12.0 or newer and install the locked dependencies with `npm ci`. Run `npm run dev` for the Vite development server.
 
-## 🧱 Tech Stack
+Run `npm run build` to generate the static site in `dist/`. GitHub Pages serves that directory on the custom domain. The build uses the React pages and shared records to render directory indexes, metadata, a sitemap, and compatibility pages for old links. Open a static server rooted at `dist/` to check direct links and refresh behavior.
 
-- **React 19**
-- **TypeScript**
-- **Vite**
-- **Framer Motion**
-- **React Router**
-- **CSS Design Tokens (theme-based styling)**
-- **ESLint + Prettier (production-grade linting & formatting)**
-
----
-
-## 🎯 Key Features
-
-- Productized services & pricing
-- Client and technical project case studies
-- Responsive, motion-enhanced UI
-- Hash-based deep linking with smooth scrolling
-- Accessibility-conscious markup
-- Deployed via GitHub Pages
-
----
-
-## 🚀 Local Development
-
-### Requirements
-
-- **Node.js ≥ 22.12.0**
-
-### Install & Run
-
-```bash
-npm install
-npm run dev
+```sh
+npm run lint:check
+npm run format:check
+npm run build
+npm run test:site
+python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
+
+The optional Alfred demo uses `VITE_API_URL`. The backend’s default API Gateway stage exposes `/v1/ask`. The site accepts the base URL, a URL ending in `/v1`, or the complete endpoint. The contact form uses `VITE_WEB3FORMS_ACCESS_KEY`. Vite exposes both variables to browsers. Without them, visitors can read the Alfred story and use LinkedIn for contact. Use mock responses when testing either integration.
+
+Writing reads the last saved Medium feed in `src/data/medium-posts.json`. The local site build does not refresh the feed.

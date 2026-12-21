@@ -3,8 +3,19 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 
 export default defineConfig({
-  plugins: [react()],
-  base: "./",
+  plugins: [
+    react(),
+    {
+      name: "production-content-policy",
+      apply: "build",
+      transformIndexHtml: html =>
+        html.replace(
+          "<!--production-policy-->",
+          `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.web3forms.com https://un5ya4a01e.execute-api.us-west-1.amazonaws.com; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">`
+        ),
+    },
+  ],
+  base: "/",
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -21,12 +32,11 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
+    assetsInlineLimit: 0,
     assetsDir: "assets",
     emptyOutDir: true,
     rollupOptions: {
-      input: { main: "./index.html" },
       output: {
-        entryFileNames: "assets/[name]-[hash].js",
         chunkFileNames: "assets/[name]-[hash].js",
         assetFileNames: "assets/[name]-[hash].[ext]",
       },

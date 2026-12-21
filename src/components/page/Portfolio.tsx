@@ -1,0 +1,197 @@
+import type { ReactNode } from "react";
+
+import { experience, experienceAnchor } from "@data/experience";
+import {
+  type Project,
+  projectAnchor,
+  projectMark,
+  projects,
+  sourceUrl,
+} from "@data/projects";
+import { stories, storyPath } from "@data/stories";
+
+export function Arrow({ external = false }: { external?: boolean }) {
+  return (
+    <span aria-hidden="true" className="arrow">
+      {external ? "↗" : "→"}
+    </span>
+  );
+}
+
+export function PageTitle({
+  children,
+  label,
+  intro,
+}: {
+  children: ReactNode;
+  label?: string;
+  intro?: ReactNode;
+}) {
+  return (
+    <header className="page-title">
+      {label && <p className="eyebrow">{label}</p>}
+      <h1>
+        {children}
+        <span className="period" aria-hidden="true">
+          .
+        </span>
+      </h1>
+      {intro && <p className="lede">{intro}</p>}
+    </header>
+  );
+}
+
+export function Portrait({ about = false }: { about?: boolean }) {
+  return (
+    <div className={about ? "portrait portrait-small" : "portrait"}>
+      <img
+        src="/brand/loc-le-480.webp"
+        srcSet="/brand/loc-le-320.webp 320w, /brand/loc-le-480.webp 480w, /brand/loc-le-720.webp 720w, /brand/loc-le-960.webp 960w"
+        sizes={
+          about
+            ? "(max-width: 760px) 256px, 300px"
+            : "(max-width: 390px) 68vw, (max-width: 650px) 260px, (max-width: 1134px) 34vw, 344px"
+        }
+        width="1122"
+        height="1402"
+        alt="Loc Le"
+        loading={about ? "lazy" : "eager"}
+        fetchPriority={about ? undefined : "high"}
+      />
+    </div>
+  );
+}
+
+export function ExperienceRows({ preview = false }: { preview?: boolean }) {
+  return (
+    <ul className={preview ? "timeline timeline-preview" : "timeline"}>
+      {(preview ? experience.slice(0, 3) : experience).map((role, index) => {
+        const story = stories.find(item => item.id === role.story);
+        const link = story ? storyPath(story.id) : experienceAnchor(role.id);
+        const content = (
+          <>
+            <img
+              className="company-mark"
+              src={role.mark}
+              alt=""
+              loading={preview && index < 2 ? undefined : "lazy"}
+            />
+            <div className="role-name">
+              <h3>{role.name}</h3>
+              <p className="meta">{role.dates}</p>
+            </div>
+            <div className="role-detail">
+              <p className="role-title">{role.title}</p>
+              {preview && story ? (
+                <p className="story-teaser">{story.title}</p>
+              ) : (
+                <p className="muted">{role.summary}</p>
+              )}
+              {!preview && role.companyUrl && (
+                <a className="action" href={role.companyUrl}>
+                  Visit {role.name} <Arrow external />
+                </a>
+              )}
+              {!preview && story && (
+                <a className="action" href={link}>
+                  {story.title} <Arrow />
+                </a>
+              )}
+            </div>
+            {preview && <Arrow />}
+          </>
+        );
+        return (
+          <li
+            key={role.id}
+            id={preview ? undefined : role.id}
+            tabIndex={preview ? undefined : -1}
+          >
+            {preview ? (
+              <a className="role-row" href={link}>
+                {content}
+              </a>
+            ) : (
+              <article className="role-row">{content}</article>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function FeaturedProjects({ listing = false }: { listing?: boolean }) {
+  return (
+    <ul className="project-tiles">
+      {projects.slice(0, 3).map(project => {
+        const artwork = (
+          <span className="tile-top">
+            <img
+              className="project-mark"
+              src={projectMark(project.id)}
+              alt=""
+              width="56"
+              height="56"
+              loading="lazy"
+            />
+            <Arrow />
+          </span>
+        );
+        return (
+          <li
+            key={project.id}
+            id={listing ? project.id : undefined}
+            tabIndex={listing ? -1 : undefined}
+          >
+            {listing && project.id === "maccleaner" ? (
+              <details className="project-tile">
+                <summary>
+                  {artwork}
+                  <span className="tile-name">{project.name}</span>
+                  <span className="tile-summary">{project.summary}</span>
+                </summary>
+                <p className="tile-detail">
+                  I built this SwiftUI prototype to inspect disk usage and
+                  decide what to keep before cleaning up my Mac.
+                </p>
+              </details>
+            ) : (
+              <a
+                className="project-tile"
+                href={
+                  project.story
+                    ? storyPath(project.story)
+                    : projectAnchor(project.id)
+                }
+              >
+                {artwork}
+                <h3>{project.name}</h3>
+                <p>{project.summary}</p>
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function SourceLinks({
+  sources,
+  name,
+}: {
+  sources: NonNullable<Project["sources"]>;
+  name: string;
+}) {
+  return sources.map(({ slug, label }) => (
+    <a
+      className="action"
+      key={slug}
+      href={sourceUrl(slug)}
+      aria-label={(label ?? "Source on GitHub") + " for " + name}
+    >
+      {label ?? "Source on GitHub"} <Arrow external />
+    </a>
+  ));
+}

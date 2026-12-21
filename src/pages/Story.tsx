@@ -1,0 +1,101 @@
+import { lazy, Suspense, useState } from "react";
+
+import { Arrow, SourceLinks } from "@components/page/Portfolio";
+import { type Story, stories, storyPath } from "@data/stories";
+import { VITE_API_URL } from "@config/config";
+
+const AlfredChat = lazy(() => import("@components/feature/AlfredChat"));
+
+function AlfredDemo() {
+  const [opened, setOpened] = useState(false);
+  return (
+    <section className="demo-panel" id="ask-alfred" tabIndex={-1}>
+      <h2>Ask Alfred</h2>
+      <p>
+        Your question goes to an AI service. Please leave out confidential
+        information.
+      </p>
+      {!VITE_API_URL ? (
+        <p>
+          The demo is unavailable here. You can still read about how I built
+          Alfred above.
+        </p>
+      ) : opened ? (
+        <Suspense fallback={<p role="status">Loading the demo…</p>}>
+          <AlfredChat />
+        </Suspense>
+      ) : (
+        <button
+          type="button"
+          className="button"
+          onClick={() => setOpened(true)}
+        >
+          Open the demo
+        </button>
+      )}
+    </section>
+  );
+}
+
+export default function StoryPage({ story }: { story: Story }) {
+  const related = stories.filter(
+    item => item.parentPath === story.parentPath && item.id !== story.id
+  );
+  return (
+    <article className="story">
+      <nav aria-label="Breadcrumb" className="breadcrumb">
+        <a href={story.parentPath}>{story.parentName}</a>
+        <span aria-hidden="true">/</span>
+        <span>{story.name}</span>
+      </nav>
+      <header>
+        <div className="story-identity">
+          <img src={story.mark} alt="" width="72" height="72" />
+          <div>
+            <strong>{story.name}</strong>
+            {story.dates && <p className="meta">{story.dates}</p>}
+          </div>
+        </div>
+        <h1>{story.title}</h1>
+        <p className="lede">{story.intro}</p>
+        <p className="story-context">{story.context}</p>
+      </header>
+      {story.sections.map(section => (
+        <section
+          key={section.title}
+          className={
+            section.title === "An example" ||
+            section.title === "Six events, three people" ||
+            section.title === "Retry the failed item" ||
+            section.title.startsWith("An example ")
+              ? "story-example"
+              : undefined
+          }
+        >
+          <h2>{section.title}</h2>
+          <p>{section.text}</p>
+        </section>
+      ))}
+      {story.id === "alfred" && <AlfredDemo />}
+      <nav className="story-links" aria-label="More to explore">
+        <div className="actions">
+          <a className="action" href={story.returnPath}>
+            <span aria-hidden="true">←</span> Back to {story.name} on{" "}
+            {story.parentName}
+          </a>
+          <SourceLinks sources={story.sources} name={story.name} />
+        </div>
+        <h2>Related stories</h2>
+        <ul>
+          {related.map(item => (
+            <li key={item.id}>
+              <a className="action" href={storyPath(item.id)}>
+                {item.name}: {item.title} <Arrow />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </article>
+  );
+}

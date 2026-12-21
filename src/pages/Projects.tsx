@@ -1,0 +1,72 @@
+import {
+  Arrow,
+  FeaturedProjects,
+  PageTitle,
+  SourceLinks,
+} from "@components/page/Portfolio";
+import { projectAnchor, projectMark, projects } from "@data/projects";
+import { storyPath } from "@data/stories";
+import { GITHUB_LINK } from "@utils/constants";
+
+export default function Projects() {
+  return (
+    <>
+      <div className="index-heading">
+        <PageTitle
+          label="Tools and experiments"
+          intro="Sometimes I want to move a file. Sometimes I want to see what my racing data can tell me. Here’s what I’ve built in my own time."
+        >
+          Personal projects
+        </PageTitle>
+        <a className="action index-action" href={GITHUB_LINK}>
+          My GitHub <Arrow external />
+        </a>
+      </div>
+      <section>
+        <h2 className="sr-only">Desktop tools and Alfred</h2>
+        <FeaturedProjects listing />
+      </section>
+      <section className="more-projects">
+        <h2>More things I’ve built</h2>
+        <ul className="project-rows">
+          {projects.slice(3).map(project => (
+            <li key={project.id} id={project.id} tabIndex={-1}>
+              <img
+                className="project-mark"
+                src={projectMark(project.id)}
+                alt=""
+                width="44"
+                height="44"
+                loading="lazy"
+              />
+              <h3>{project.name}</h3>
+              <div className="project-detail">
+                <p>
+                  {project.summary}{" "}
+                  {project.id === "gt7-telemetry" && (
+                    <a href={projectAnchor("apex")}>
+                      See the related Apex experiment
+                    </a>
+                  )}
+                </p>
+                <div className="actions">
+                  {project.story && (
+                    <a className="action" href={storyPath(project.story)}>
+                      Read the {project.name} story <Arrow />
+                    </a>
+                  )}
+                  {project.sources && (
+                    <SourceLinks
+                      sources={project.sources}
+                      name={project.name}
+                    />
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}

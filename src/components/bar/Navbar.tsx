@@ -1,137 +1,66 @@
-import { useState, useEffect, useRef } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 
-import "@styles/components/bar/Navbar.css";
-import { CALENDLY_URL } from "@utils/constants";
+import { navigation } from "@/routes";
 
-const Navbar = () => {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [, setWorkOpen] = useState(false); // Keep for now, used in click handlers
-  const { pathname } = useLocation();
-
-  const navbarRef = useRef<HTMLDivElement>(null);
+export default function Navbar({ path }: { path: string }) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+    const desktop = window.matchMedia("(min-width: 761px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false);
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
-
-  //** Navbar Click Outside Handler */
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        navbarRef.current &&
-        !navbarRef.current.contains(event.target as Node)
-      ) {
-        setWorkOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const isActive = (pathPrefix: string) => pathname.startsWith(pathPrefix);
 
   return (
-    <nav className={`navbar ${scrolled ? "scrolled" : ""}`} ref={navbarRef}>
-      <div className="navbar-container">
-        <Link to="/" className="navbar-logo">
-          <img
-            src="/ll-logo.png"
-            alt="Loc Le logo"
-            className="navbar-logo-img"
-          />
-          <span className="logo-text">Loc Le</span>
-        </Link>
-
-        {/* Hamburger Icon */}
-        <div
-          className={`hamburger ${menuOpen ? "open" : ""}`}
-          onClick={() => setMenuOpen(!menuOpen)}
+    <header
+      className="site-header"
+      onKeyDown={event => {
+        if (open && event.key === "Escape") {
+          setOpen(false);
+          button.current?.focus();
+        }
+      }}
+    >
+      <div className="header-inner">
+        <a className="wordmark" href="/" aria-label="Loc Le, home">
+          <img src="/brand/loc-le-01b.svg" width="438" height="123" alt="" />
+        </a>
+        <button
+          className="menu-button"
+          type="button"
+          ref={button}
+          aria-expanded={open}
+          aria-controls="primary-navigation"
+          onClick={() => setOpen(value => !value)}
         >
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
-
-        <div className={`navbar-links ${menuOpen ? "mobile-open" : ""}`}>
-          <Link
-            to="/work"
-            className={`nav-link ${isActive("/work") ? "active" : ""}`}
-            onClick={() => {
-              setMenuOpen(false);
-              setWorkOpen(false);
-            }}
-          >
-            Work
-          </Link>
-
-          <Link
-            to="/writing"
-            className={`nav-link ${isActive("/writing") ? "active" : ""}`}
-            onClick={() => {
-              setMenuOpen(false);
-              setWorkOpen(false);
-            }}
-          >
-            Writing
-          </Link>
-
-          <Link
-            to="/about"
-            className={`nav-link ${isActive("/about") ? "active" : ""}`}
-            onClick={() => {
-              setMenuOpen(false);
-              setWorkOpen(false);
-            }}
-          >
-            About
-          </Link>
-
-          <Link
-            to="/consulting"
-            className={`nav-link ${isActive("/consulting") ? "active" : ""}`}
-            onClick={() => {
-              setMenuOpen(false);
-              setWorkOpen(false);
-            }}
-          >
-            Consulting
-          </Link>
-
-          {/* Primary CTA: Book Call (Calendly) */}
-          <a
-            href={CALENDLY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="nav-cta"
-            onClick={() => {
-              setMenuOpen(false);
-              setWorkOpen(false);
-            }}
-          >
-            Book Call
-          </a>
-
-          {/* Secondary: Contact page (email form) */}
-          <Link
-            to="/contact"
-            className={`nav-link ${isActive("/contact") ? "active" : ""}`}
-            onClick={() => {
-              setMenuOpen(false);
-              setWorkOpen(false);
-            }}
-          >
-            Contact
-          </Link>
-        </div>
+          Menu <span aria-hidden="true" className="menu-icon" />
+        </button>
+        <nav
+          id="primary-navigation"
+          aria-label="Main"
+          className={open ? "primary-nav is-open" : "primary-nav"}
+        >
+          {navigation.map(({ path: link, label }) => (
+            <a
+              key={link}
+              href={link}
+              aria-current={
+                path === link
+                  ? "page"
+                  : path.startsWith(link)
+                    ? "location"
+                    : undefined
+              }
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
       </div>
-    </nav>
+    </header>
   );
-};
-
-export default Navbar;
+}
