@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://imlocle.com/sitemap.xml

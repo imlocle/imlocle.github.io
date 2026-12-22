@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.web3forms.com; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="/icons/favicon.ico">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/icons/loc-le-l.svg">
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/loc-le-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/loc-le-32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/icons/loc-le-48.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/loc-le-180.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <title>What happens when a file transfer fails? | FileSling | Loc Le</title>
+    <meta name="description" content="I built FileSling because I wanted one place on my Mac to move files to a Raspberry Pi or an Android device. I also wanted to see which files made it across when a connection dropped.">
+    <meta name="author" content="Loc Le">
+    <meta name="theme-color" content="#3443CF">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://imlocle.com/projects/filesling/">
+    <meta property="og:url" content="https://imlocle.com/projects/filesling/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Loc Le">
+    <meta property="og:title" content="What happens when a file transfer fails? | FileSling | Loc Le">
+    <meta property="og:description" content="I built FileSling because I wanted one place on my Mac to move files to a Raspberry Pi or an Android device. I also wanted to see which files made it across when a connection dropped.">
+    <meta property="og:image" content="https://imlocle.com/brand/loc-le-social.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Loc Le wordmark">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"What happens when a file transfer fails? | FileSling","url":"https://imlocle.com/projects/filesling/","description":"I built FileSling because I wanted one place on my Mac to move files to a Raspberry Pi or an Android device. I also wanted to see which files made it across when a connection dropped.","author":{"@type":"Person","name":"Loc Le","url":"https://imlocle.com","sameAs":["https://github.com/imlocle","https://linkedin.com/in/imlocle"]}}</script>
+    
+    <script type="module" crossorigin src="/assets/index-_xFR-n-K.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Cki2rSUl.css">
+  </head>
+  <body>
+    <div id="root" data-path="/projects/filesling/"><link rel="preload" as="image" href="/brand/loc-le-01b.svg"/><link rel="preload" as="image" href="/projects/marks/filesling.svg"/><div class="site"><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="header-inner"><a class="wordmark" href="/" aria-label="Loc Le, home"><img src="/brand/loc-le-01b.svg" width="438" height="123" alt=""/></a><button class="menu-button" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu <span aria-hidden="true" class="menu-icon"></span></button><nav id="primary-navigation" aria-label="Main" class="primary-nav"><a href="/experience/">Experience</a><a href="/projects/" aria-current="location">Personal projects</a><a href="/writing/">Writing</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav></div></header><main id="main" tabindex="-1"><article class="story"><nav aria-label="Breadcrumb" class="breadcrumb"><a href="/projects/">Personal Projects</a><span aria-hidden="true">/</span><span>FileSling</span></nav><header><div class="story-identity gentle-entrance"><img src="/projects/marks/filesling.svg" alt="" width="72" height="72"/><div><strong>FileSling</strong></div></div><h1>What happens when a file transfer fails?</h1><p class="lede">I built FileSling because I wanted one place on my Mac to move files to a Raspberry Pi or an Android device. I also wanted to see which files made it across when a connection dropped.</p><p class="story-context">Desktop app</p></header><section data-reveal="0"><h2>One queue, two kinds of connection</h2><p>The desktop app uses Python and PySide6. Paramiko handles SSH and SFTP for hosts such as a Raspberry Pi. Android transfers use ADB. I gave both connection methods a common interface for file operations. That lets one queue show what is waiting, running, done, or failed for either type of device.</p></section><section data-reveal="0" class="story-example"><h2>Retry the failed item</h2><p>Say I queue two files and the connection drops during the second. The queue lets me see that the first finished and that the second needs attention. Once the connection is back, I can retry the failed item.</p></section><section data-reveal="0"><h2>The limit</h2><p>A retry still needs a reachable device and the right permissions. I wanted failure to be visible and recoverable from the queue. Recovery still depends on the connection.</p></section><nav class="story-links" data-reveal="0" aria-label="More to explore"><div class="actions"><a class="action" href="/projects/#filesling"><span aria-hidden="true">←</span> Back to <!-- -->FileSling<!-- --> on<!-- --> <!-- -->Personal Projects</a><a class="action" aria-label="Source on GitHub for FileSling" href="https://github.com/imlocle/filesling?utm_source=imlocle.com&amp;utm_medium=referral&amp;utm_campaign=portfolio&amp;utm_content=project_story_sources" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">Source on GitHub<!-- --> <span aria-hidden="true" class="arrow">↗</span></a></div><h2>Related stories</h2><ul><li><a class="action" href="/projects/alfred/">Alfred<!-- -->: <!-- -->Can a chatbot help you explore this site?<!-- --> <span aria-hidden="true" class="arrow">→</span></a></li><li><a class="action" href="/projects/code-intelligence/">Code Intelligence<!-- -->: <!-- -->Which files help answer a question about this codebase?<!-- --> <span aria-hidden="true" class="arrow">→</span></a></li></ul></nav></article></main><footer class="site-footer"><span class="footer-title">Get in touch</span><nav aria-label="Footer"><a href="https://github.com/imlocle?utm_source=imlocle.com&amp;utm_medium=referral&amp;utm_campaign=portfolio&amp;utm_content=site_footer" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">GitHub <span aria-hidden="true">↗</span></a><a href="https://linkedin.com/in/imlocle?utm_source=imlocle.com&amp;utm_medium=referral&amp;utm_campaign=portfolio&amp;utm_content=site_footer" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">LinkedIn <span aria-hidden="true">↗</span></a><a href="/contact/">Contact<!-- --> <span aria-hidden="true">→</span></a></nav></footer></div></div>
+  </body>
+</html>
