@@ -420,3 +420,24 @@ test("external links open safely in a new tab and internal links stay in the cur
     }
   }
 });
+
+test("the mobile navigation prerenders an icon-only trigger and a closed drawer", async () => {
+  const html = await read("/index.html");
+  const trigger = html.match(
+    /<button class="menu-button"[^>]*>(.*?)<\/button>/
+  );
+  assert.ok(trigger);
+  assert.match(trigger[0], /aria-label="Open navigation menu"/);
+  assert.match(trigger[0], /aria-expanded="false"/);
+  assert.match(
+    trigger[1],
+    /^<span class="menu-icon" aria-hidden="true">(?:<span><\/span>){3}<\/span>$/
+  );
+  const drawer = html.match(
+    /<dialog id="mobile-navigation"[^>]*>.*?<\/dialog>/
+  );
+  assert.ok(drawer);
+  assert.doesNotMatch(drawer[0], /^<dialog\b[^>]*\sopen(?=[\s=>])/);
+  assert.match(drawer[0], /aria-label="Close navigation menu"/);
+  assert.match(drawer[0], /href="\/projects\/"/);
+});
