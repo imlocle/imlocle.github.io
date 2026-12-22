@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 
 import Web3FormsContact from "@components/form/Web3FormsContact";
+import ExternalLink from "@components/page/ExternalLink";
 import { Arrow, PageTitle } from "@components/page/Portfolio";
 import {
   isLocalContactHost,
@@ -35,12 +36,20 @@ export default function Contact() {
         >
           <h2 id="contact-links-title">Find me online</h2>
           <div className="contact-links">
-            <a className="action" href={LINKEDIN_LINK}>
+            <ExternalLink
+              className="action"
+              href={LINKEDIN_LINK}
+              attribution="contact_social"
+            >
               LinkedIn <Arrow external />
-            </a>
-            <a className="action" href={GITHUB_LINK}>
+            </ExternalLink>
+            <ExternalLink
+              className="action"
+              href={GITHUB_LINK}
+              attribution="contact_social"
+            >
               GitHub <Arrow external />
-            </a>
+            </ExternalLink>
           </div>
           <div className="contact-consulting">
             <p>
@@ -70,8 +79,20 @@ export default function Contact() {
           ) : (
             <p>
               The contact form is currently unavailable.{" "}
-              <a href={LINKEDIN_LINK}>Send me a message on LinkedIn</a> or{" "}
-              <a href={GITHUB_LINK}>find me on GitHub</a>.
+              <ExternalLink
+                href={LINKEDIN_LINK}
+                attribution="contact_alternatives"
+              >
+                Send me a message on LinkedIn
+              </ExternalLink>{" "}
+              or{" "}
+              <ExternalLink
+                href={GITHUB_LINK}
+                attribution="contact_alternatives"
+              >
+                find me on GitHub
+              </ExternalLink>
+              .
             </p>
           )}
           {VITE_WEB3FORMS_ACCESS_KEY && (

@@ -111,7 +111,11 @@ export default function StoryPage({ story }: { story: Story }) {
             <span aria-hidden="true">←</span> Back to {story.name} on{" "}
             {story.parentName}
           </a>
-          <SourceLinks sources={story.sources} name={story.name} />
+          <SourceLinks
+            sources={story.sources}
+            name={story.name}
+            attribution="project_story_sources"
+          />
         </div>
         <h2>Related stories</h2>
         <ul>

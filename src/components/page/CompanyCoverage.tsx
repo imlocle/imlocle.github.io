@@ -1,3 +1,4 @@
+import ExternalLink from "@components/page/ExternalLink";
 import { Arrow } from "@components/page/Portfolio";
 import type { CompanyCoverageData } from "@data/companyCoverage";
 
@@ -39,9 +40,9 @@ export default function CompanyCoverage({
                 )}
               </div>
               <h3>
-                <a href={href}>
+                <ExternalLink href={href} attribution={coverage.attribution}>
                   {title} <Arrow external />
-                </a>
+                </ExternalLink>
               </h3>
               <p>{description}</p>
             </li>
@@ -49,9 +50,13 @@ export default function CompanyCoverage({
         )}
       </ul>
       {coverage.note && <p className="coverage-note meta">{coverage.note}</p>}
-      <a className="action" href={coverage.linkedIn}>
+      <ExternalLink
+        className="action"
+        href={coverage.linkedIn}
+        attribution={coverage.attribution}
+      >
         {company} on LinkedIn <Arrow external />
-      </a>
+      </ExternalLink>
     </section>
   );
 }

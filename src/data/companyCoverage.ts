@@ -1,3 +1,5 @@
+import type { ReferralContent } from "@utils/referralUrl";
+
 interface CoverageItem {
   publication: string;
   title: string;
@@ -9,13 +11,14 @@ interface CoverageItem {
 export interface CompanyCoverageData {
   articles: readonly CoverageItem[];
   linkedIn: string;
-
+  attribution: ReferralContent;
   note?: string;
 }
 
 export const companyCoverage: Record<"envia" | "neptune", CompanyCoverageData> =
   {
     neptune: {
+      attribution: "experience_neptune_coverage",
       linkedIn: "https://www.linkedin.com/company/theneptuneapp",
       note: "The launch coverage includes company-reported waitlist figures. The lifetime user count in this case study comes from my own records.",
       articles: [
@@ -49,6 +52,7 @@ export const companyCoverage: Record<"envia" | "neptune", CompanyCoverageData> =
       ],
     },
     envia: {
+      attribution: "experience_envia_coverage",
       linkedIn: "https://www.linkedin.com/company/enviatogether",
       articles: [
         {

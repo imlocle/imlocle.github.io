@@ -21,6 +21,7 @@ export async function render(path: string) {
 export { experience } from "@data/experience";
 export { projects } from "@data/projects";
 export { stories } from "@data/stories";
+export { referralUrl } from "@utils/referralUrl";
 export { alfredEndpoint } from "@utils/requests";
 
 export { alfredConfig, getAlfredConfig } from "@config/alfred";

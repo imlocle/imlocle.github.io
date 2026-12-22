@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import ExternalLink from "@components/page/ExternalLink";
 import { experience, experienceAnchor } from "@data/experience";
 import {
   type Project,
@@ -9,6 +10,7 @@ import {
   sourceUrl,
 } from "@data/projects";
 import { stories, storyPath } from "@data/stories";
+import type { ReferralContent } from "@utils/referralUrl";
 
 export function Arrow({ external = false }: { external?: boolean }) {
   return (
@@ -90,9 +92,13 @@ export function ExperienceRows({ preview = false }: { preview?: boolean }) {
                 <p className="muted">{role.summary}</p>
               )}
               {!preview && role.companyUrl && (
-                <a className="action" href={role.companyUrl}>
+                <ExternalLink
+                  className="action"
+                  href={role.companyUrl}
+                  attribution="experience_company"
+                >
                   Visit {role.name} <Arrow external />
-                </a>
+                </ExternalLink>
               )}
               {!preview && story && (
                 <a className="action" href={link}>
@@ -184,18 +190,21 @@ export function FeaturedProjects({ listing = false }: { listing?: boolean }) {
 export function SourceLinks({
   sources,
   name,
+  attribution,
 }: {
   sources: NonNullable<Project["sources"]>;
   name: string;
+  attribution: ReferralContent;
 }) {
   return sources.map(({ slug, label }) => (
-    <a
+    <ExternalLink
       className="action"
       key={slug}
+      attribution={attribution}
       href={sourceUrl(slug)}
       aria-label={(label ?? "Source on GitHub") + " for " + name}
     >
       {label ?? "Source on GitHub"} <Arrow external />
-    </a>
+    </ExternalLink>
   ));
 }

@@ -1,3 +1,4 @@
+import ExternalLink from "@components/page/ExternalLink";
 import { Arrow, PageTitle, Portrait } from "@components/page/Portfolio";
 import { experiencePath } from "@data/experience";
 
@@ -49,30 +50,40 @@ export default function About() {
           <h2 className="eyebrow">Related reading</h2>
           <ul>
             <li>
-              <a className="action" href={credits}>
-                Documentary credits <Arrow external />
-              </a>
-            </li>
-            <li>
-              <a className="action" href={publisher}>
-                It’s a Living at NUS Press <Arrow external />
-              </a>
-            </li>
-            <li>
-              <a
+              <ExternalLink
                 className="action"
+                href={credits}
+                attribution="about_related_reading"
+              >
+                Documentary credits <Arrow external />
+              </ExternalLink>
+            </li>
+            <li>
+              <ExternalLink
+                className="action"
+                href={publisher}
+                attribution="about_related_reading"
+              >
+                It’s a Living at NUS Press <Arrow external />
+              </ExternalLink>
+            </li>
+            <li>
+              <ExternalLink
+                className="action"
+                attribution={false}
                 href="https://thi.ucsc.edu/wp-content/uploads/2018/01/2011-12-IHR-Annual-Report-pages.pdf#page=15"
               >
                 UC Santa Cruz’s ROUTES report <Arrow external />
-              </a>
+              </ExternalLink>
             </li>
             <li>
-              <a
+              <ExternalLink
                 className="action"
+                attribution="about_related_reading"
                 href="https://www.nguoi-viet.com/little-saigon/nguoi-viet-tre/Sinh-vien-My-tim-hieu-canh-kiem-song-tai-Viet-Nam-2955/"
               >
                 Book launch coverage in Vietnamese <Arrow external />
-              </a>
+              </ExternalLink>
             </li>
           </ul>
         </div>

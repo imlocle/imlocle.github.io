@@ -10,12 +10,26 @@ import {
   legacyPaths,
   LINKEDIN_LINK,
   projects,
+  referralUrl,
   SITE_URL,
   stories,
 } from "../dist-ssr/entry-server.js";
 
 const read = path =>
   readFile(new URL("../dist" + path, import.meta.url), "utf8");
+
+function outboundUrls(html) {
+  return [...html.matchAll(/<a\b[^>]*?\bhref="(https?:\/\/[^"]+)"/g)].map(
+    ([, href]) => new URL(href.replaceAll("&amp;", "&"))
+  );
+}
+
+function assertReferral(url, content) {
+  assert.equal(url.searchParams.get("utm_source"), "imlocle.com");
+  assert.equal(url.searchParams.get("utm_medium"), "referral");
+  assert.equal(url.searchParams.get("utm_campaign"), "portfolio");
+  assert.equal(url.searchParams.get("utm_content"), content);
+}
 
 test("the static site has exactly twelve canonical pages", async () => {
   assert.equal(canonicalPages.length, 12);
@@ -57,14 +71,15 @@ test("employers and projects are separate, with a return link for each story", a
     assert.ok(html.includes('aria-label="Breadcrumb"'));
   }
   assert.match(personal, /<li id="maccleaner"[^>]*><details/);
-  assert.match(
-    personal,
-    /href="https:\/\/github.com\/imlocle\/self-growth-client"/
-  );
-  assert.match(
-    personal,
-    /href="https:\/\/github.com\/imlocle\/self-growth-backend"/
-  );
+  for (const suffix of ["client", "backend"]) {
+    const repository = outboundUrls(personal).find(
+      url =>
+        url.origin === "https://github.com" &&
+        url.pathname === `/imlocle/self-growth-${suffix}`
+    );
+    assert.ok(repository);
+    assertReferral(repository, "projects_sources");
+  }
 });
 
 test("legacy links migrate known paths and preserve queries and unrelated anchors", async () => {
@@ -135,7 +150,7 @@ test("Writing prerenders all seven original posts and serves their artwork local
     assert.equal(matching.length, 1, post.title);
     const [, href, card] = matching[0];
     const destination = new URL(href.replaceAll("&amp;", "&"));
-    assert.equal(destination.href, original.href);
+    assertReferral(destination, "writing_articles");
     for (const key of new Set(original.searchParams.keys())) {
       assert.deepEqual(
         destination.searchParams.getAll(key),
@@ -159,13 +174,30 @@ test("Writing prerenders all seven original posts and serves their artwork local
   }
   assert.equal([...html.matchAll(/loading="lazy"/g)].length, 6);
   assert.doesNotMatch(html, /cdn-images-1\.medium\.com/);
-  assert.match(html, /href="https:\/\/medium\.com\/@imlocle"/);
+  const medium = outboundUrls(html).find(
+    url => url.origin === "https://medium.com" && url.pathname === "/@imlocle"
+  );
+  assert.ok(medium);
+  assertReferral(medium, "writing_medium");
 });
 
 test("the production Contact page offers fallback links and excludes the local form preview", async () => {
   const html = await read("/contact/index.html");
-  assert.ok(html.includes(`href="${LINKEDIN_LINK}"`));
-  assert.match(html, /href="https:\/\/github\.com\/imlocle"/);
+  const links = outboundUrls(html);
+  for (const content of ["contact_social", "site_footer"]) {
+    const profile = links.find(
+      url =>
+        url.origin + url.pathname === LINKEDIN_LINK &&
+        url.searchParams.get("utm_content") === content
+    );
+    assert.ok(profile);
+    assertReferral(profile, content);
+  }
+  assert.ok(
+    links.some(
+      url => url.origin + url.pathname === "https://github.com/imlocle"
+    )
+  );
   assert.doesNotMatch(html, /Preview result|Loading the local form preview/);
   const files = await readdir(new URL("../dist/assets/", import.meta.url));
   assert.ok(!files.some(file => file.startsWith("LocalContactForm-")));
@@ -180,26 +212,6 @@ test("the production Contact page offers fallback links and excludes the local f
       await read(page.path + "index.html"),
       /https:\/\/(?:\*\.)?hcaptcha\.com/
     );
-  }
-});
-
-test("Contact and Writing use the shared top-level page hero", async () => {
-  for (const [path, title, label] of [
-    ["/contact/", "Send me a note", "Contact"],
-    ["/writing/", "Writing", "Essays on Medium"],
-  ]) {
-    const html = await read(path + "index.html");
-    const hero = html.match(
-      /<main\b[^>]*><header class="page-title gentle-entrance">([\s\S]*?)<\/header>/
-    );
-    assert.ok(hero, path);
-    assert.ok(hero[1].includes(`<p class="eyebrow">${label}</p>`));
-    assert.ok(
-      hero[1].includes(
-        `<h1>${title}<span class="period" aria-hidden="true">.</span></h1>`
-      )
-    );
-    assert.match(hero[1], /<p class="lede">/);
   }
 });
 
@@ -239,11 +251,16 @@ test("historical company coverage is prerendered separately on the two experienc
       [...coverage[1].matchAll(/<h3><a href="https:\/\//g)].length,
       3
     );
+    const links = outboundUrls(coverage[1]);
+    assert.equal(links.length, 4);
     assert.ok(
-      coverage[1].includes(
-        `href="https://www.linkedin.com/company/${companyProfile}"`
+      links.some(
+        url =>
+          url.origin + url.pathname ===
+          `https://www.linkedin.com/company/${companyProfile}`
       )
     );
+    for (const link of links) assertReferral(link, `experience_${id}_coverage`);
     for (const publication of publications) {
       assert.ok(coverage[1].includes(`<span>${publication}</span>`));
     }
@@ -263,6 +280,143 @@ test("historical company coverage is prerendered separately on the two experienc
         /more than 12,000 users over its lifetime according to my records/
       );
       assert.match(coverage[1], /company-reported waitlist figures/);
+    }
+  }
+});
+
+test("Contact and Writing use the shared top-level page hero", async () => {
+  for (const [path, title, label] of [
+    ["/contact/", "Send me a note", "Contact"],
+    ["/writing/", "Writing", "Essays on Medium"],
+  ]) {
+    const html = await read(path + "index.html");
+    const hero = html.match(
+      /<main\b[^>]*><header class="page-title gentle-entrance">([\s\S]*?)<\/header>/
+    );
+    assert.ok(hero, path);
+    assert.ok(hero[1].includes(`<p class="eyebrow">${label}</p>`));
+    assert.ok(
+      hero[1].includes(
+        `<h1>${title}<span class="period" aria-hidden="true">.</span></h1>`
+      )
+    );
+    assert.match(hero[1], /<p class="lede">/);
+  }
+});
+
+test("referral URLs append only missing defaults and preserve the encoded query and fragment", () => {
+  const original =
+    "https://publisher.example/articles?topic=short%20videos&topic=tech&ref=archive#chapter%201";
+  const attributed = referralUrl(original, "writing_articles");
+  assert.equal(
+    attributed,
+    original.replace(
+      "#",
+      "&utm_source=imlocle.com&utm_medium=referral&utm_campaign=portfolio&utm_content=writing_articles#"
+    )
+  );
+  assertReferral(new URL(attributed), "writing_articles");
+  assert.equal(referralUrl(attributed, "writing_articles"), attributed);
+
+  const existing =
+    "https://publisher.example/articles?utm_source=editor&utm_source=publisher&UTM_MEDIUM=email&utm_campaign=&other=1#chapter";
+  const partial = referralUrl(existing, "writing_articles");
+  assert.equal(
+    partial,
+    existing.replace("#", "&utm_content=writing_articles#")
+  );
+  assert.deepEqual(new URL(partial).searchParams.getAll("utm_source"), [
+    "editor",
+    "publisher",
+  ]);
+  assert.equal(new URL(partial).searchParams.has("utm_medium"), false);
+});
+
+test("referral attribution leaves opt-outs, malformed URLs and protected destinations untouched", () => {
+  assert.equal(
+    referralUrl("https://publisher.example/strict?name=one%20two#ref", false),
+    "https://publisher.example/strict?name=one%20two#ref"
+  );
+
+  for (const url of [
+    "",
+    "https://[invalid",
+    "https:///publisher.example",
+    "not a url",
+    "/projects/#filesling",
+    "#references",
+    "//imlocle.com/about/",
+    "https://imlocle.com/experience/?from=nav",
+    "https://www.imlocle.com/#about",
+    "https://imlocle.github.io/",
+    "http://localhost:5173/",
+    "mailto:example@example.test",
+    "tel:+15555550123",
+    "https://api.web3forms.com/submit",
+    "https://example.test/oauth2/authorize?client_id=123",
+    "https://example.test/api/v1/ask",
+    "https://example.test/download?X-Amz-Signature=mock-value&q=test%20data",
+    "https://example.test/download?sig=mock-value",
+    "https://example.test/report.pdf#page=15",
+    "https://example.test/assets/image.webp",
+  ]) {
+    assert.equal(referralUrl(url, "projects_sources"), url);
+  }
+});
+
+test("prerendered referral links identify the originating section without changing internal links or direct assets", async () => {
+  for (const [path, destination, content] of [
+    ["/experience/", "https://aethrasystems.com/", "experience_company"],
+    ["/consulting/", "https://aethrasystems.com/", "consulting"],
+    [
+      "/projects/filesling/",
+      "https://github.com/imlocle/filesling",
+      "project_story_sources",
+    ],
+    ["/about/", "https://vimeo.com/24475736", "about_related_reading"],
+  ]) {
+    const links = outboundUrls(await read(path + "index.html"));
+    const link = links.find(url => url.origin + url.pathname === destination);
+    assert.ok(link, path);
+    assertReferral(link, content);
+  }
+
+  const about = await read("/about/index.html");
+  assert.match(about, /href="\/experience\/"/);
+  const report = outboundUrls(about).find(url => url.pathname.endsWith(".pdf"));
+  assert.ok(report);
+  assert.equal(report.search, "");
+  assert.equal(report.hash, "#page=15");
+  const personal = await read("/projects/index.html");
+  assert.match(personal, /href="\/projects\/#apex"/);
+  assert.doesNotMatch(personal, /href="(?:\/|#)[^"]*[?&]utm_/);
+});
+
+test("external links open safely in a new tab and internal links stay in the current tab", async () => {
+  const paths = [
+    ...canonicalPages.map(({ path }) => path + "index.html"),
+    ...Object.keys(legacyPaths).map(path => path + "index.html"),
+    "/work/index.html",
+    "/404.html",
+  ];
+  for (const path of paths) {
+    const html = await read(path);
+    for (const [anchor, href] of html.matchAll(
+      /<a\b[^>]*?\bhref="([^"]+)"[^>]*>/g
+    )) {
+      const destination = new URL(href, SITE_URL);
+      const webLink = ["http:", "https:"].includes(destination.protocol);
+      const portfolioHosts = [
+        "imlocle.com",
+        "www.imlocle.com",
+        "imlocle.github.io",
+      ];
+      if (webLink && !portfolioHosts.includes(destination.hostname)) {
+        assert.match(anchor, /target="_blank"/, `${path} ${anchor}`);
+        assert.match(anchor, /rel="(?:[^"]* )?noopener(?: [^"]*)?"/, path);
+      } else {
+        assert.doesNotMatch(anchor, /target="_blank"/, `${path} ${anchor}`);
+      }
     }
   }
 });

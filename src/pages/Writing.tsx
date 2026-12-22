@@ -1,3 +1,4 @@
+import ExternalLink from "@components/page/ExternalLink";
 import { PageTitle } from "@components/page/Portfolio";
 import mediumPosts from "@data/medium-posts.json";
 
@@ -60,7 +61,11 @@ function ArticleGrid({
             )?.[1];
           return (
             <li key={post.link} data-reveal={Math.min(index, 3)}>
-              <a className="article-card" href={post.link}>
+              <ExternalLink
+                className="article-card"
+                href={post.link}
+                attribution="writing_articles"
+              >
                 {imageId && thumbnails.has(imageId) && (
                   <div className="article-cover">
                     <img
@@ -92,7 +97,7 @@ function ArticleGrid({
                     Read on Medium <ExternalIcon />
                   </span>
                 </div>
-              </a>
+              </ExternalLink>
             </li>
           );
         })}
@@ -112,9 +117,13 @@ export default function Writing() {
       </PageTitle>
       <ArticleGrid posts={featured} label="Featured articles" eager />
       <ArticleGrid posts={remaining} label="More articles" />
-      <a className="action" href="https://medium.com/@imlocle">
+      <ExternalLink
+        className="action"
+        href="https://medium.com/@imlocle"
+        attribution="writing_medium"
+      >
         All posts on Medium <ExternalIcon />
-      </a>
+      </ExternalLink>
     </>
   );
 }

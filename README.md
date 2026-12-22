@@ -43,3 +43,9 @@ Set `VITE_WEB3FORMS_ACCESS_KEY` as a repository Actions secret for the productio
 Web3Forms applies its [built-in spam checks](https://docs.web3forms.com/getting-started/customizations/spam-protection). For an additional challenge, enable [hCaptcha enforcement](https://docs.web3forms.com/getting-started/customizations/spam-protection/hcaptcha) in the Web3Forms dashboard and set the corresponding public `VITE_WEB3FORMS_HCAPTCHA_SITE_KEY` as a repository Actions variable. Configure both together. Use the shared public site key documented by Web3Forms for a free plan or the site key configured for your form on a paid plan. Only a configured Contact page allows hCaptcha in its production content security policy.
 
 `npm run dev` on localhost shows a labeled contact preview with selectable success and failure responses, even when keys are configured. The preview simulates submission without sending email or loading hCaptcha. If a production build with hCaptcha is served on localhost, the form shows a verification message and keeps submission disabled. Static builds with no access key show LinkedIn and GitHub alternatives.
+
+## Outbound referrals
+
+Use `ExternalLink` for public outbound destinations that accept query parameters. Its `attribution` prop takes a fixed page or section label, or `false` to preserve an individual URL exactly. The tags describe the site and link placement. Keep visitor data, form values, and identifiers out of those tags. Leave service endpoints, sign-in links, signed URLs, and assets outside referral attribution.
+
+Referral tags let a destination identify visits when it supports them. They do not provide an outbound click count for this site.

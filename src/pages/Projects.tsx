@@ -1,3 +1,4 @@
+import ExternalLink from "@components/page/ExternalLink";
 import {
   Arrow,
   FeaturedProjects,
@@ -18,9 +19,13 @@ export default function Projects() {
         >
           Personal projects
         </PageTitle>
-        <a className="action index-action" href={GITHUB_LINK}>
+        <ExternalLink
+          className="action index-action"
+          href={GITHUB_LINK}
+          attribution="projects_github"
+        >
           My GitHub <Arrow external />
-        </a>
+        </ExternalLink>
       </div>
       <section>
         <h2 className="sr-only">Desktop tools and Alfred</h2>
@@ -64,6 +69,7 @@ export default function Projects() {
                     <SourceLinks
                       sources={project.sources}
                       name={project.name}
+                      attribution="projects_sources"
                     />
                   )}
                 </div>
