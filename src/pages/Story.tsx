@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 
+import CompanyCoverage from "@components/page/CompanyCoverage";
 import { Arrow, SourceLinks } from "@components/page/Portfolio";
 import { type Story, stories, storyPath } from "@data/stories";
 import AlfredAlternatives from "@components/feature/AlfredAlternatives";
@@ -101,6 +102,9 @@ export default function StoryPage({ story }: { story: Story }) {
         </section>
       ))}
       {story.id === "alfred" && <AlfredDemo />}
+      {story.coverage && (
+        <CompanyCoverage company={story.name} coverage={story.coverage} />
+      )}
       <nav className="story-links" data-reveal="0" aria-label="More to explore">
         <div className="actions">
           <a className="action" href={story.returnPath}>

@@ -202,3 +202,67 @@ test("Contact and Writing use the shared top-level page hero", async () => {
     assert.match(hero[1], /<p class="lede">/);
   }
 });
+
+test("historical company coverage is prerendered separately on the two experience stories", async () => {
+  const expected = {
+    neptune: {
+      publications: ["TechCrunch", "GV Wire", "SlashGear"],
+      dates: ["2025-04-14", "2025-07-30", "2025-09-05"],
+      companyProfile: "theneptuneapp",
+    },
+    envia: {
+      publications: ["Portfolio.YVR", "Chuck Gamble", "Quiet and Strong"],
+      dates: ["2025-10", "2025-09"],
+      companyProfile: "enviatogether",
+    },
+  };
+
+  for (const { id, parentPath } of stories) {
+    const html = await read(parentPath + id + "/index.html");
+    const coverage = html.match(
+      /<section class="company-coverage"[^>]*>([\s\S]*?)<\/section>/
+    );
+    if (!Object.hasOwn(expected, id)) {
+      assert.equal(coverage, null, id);
+      continue;
+    }
+
+    const { publications, dates, companyProfile } = expected[id];
+    assert.equal(parentPath, "/experience/");
+    assert.ok(coverage, id);
+    assert.match(
+      coverage[1],
+      /<h2 id="company-coverage">Company coverage<\/h2>/
+    );
+    assert.ok(coverage.index < html.indexOf('<nav class="story-links"'));
+    assert.equal(
+      [...coverage[1].matchAll(/<h3><a href="https:\/\//g)].length,
+      3
+    );
+    assert.ok(
+      coverage[1].includes(
+        `href="https://www.linkedin.com/company/${companyProfile}"`
+      )
+    );
+    for (const publication of publications) {
+      assert.ok(coverage[1].includes(`<span>${publication}</span>`));
+    }
+    assert.deepEqual(
+      [...coverage[1].matchAll(/<time dateTime="([^"]+)"/g)].map(
+        match => match[1]
+      ),
+      dates
+    );
+    assert.doesNotMatch(
+      html,
+      /href="https:\/\/(?:www\.)?(?:theneptuneapp|enviatogether)\.com/
+    );
+    if (id === "neptune") {
+      assert.match(
+        html,
+        /more than 12,000 users over its lifetime according to my records/
+      );
+      assert.match(coverage[1], /company-reported waitlist figures/);
+    }
+  }
+});

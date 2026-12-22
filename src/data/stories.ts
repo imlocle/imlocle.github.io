@@ -1,3 +1,4 @@
+import { companyCoverage } from "@data/companyCoverage";
 import { experience, experienceAnchor, experiencePath } from "@data/experience";
 import {
   projectAnchor,
@@ -125,6 +126,7 @@ export const stories = [
             parentPath: experiencePath,
             returnPath: experienceAnchor(role.id),
             sources: [],
+            coverage: companyCoverage[role.story],
             ...storyContent[role.story],
           },
         ]
@@ -143,6 +145,7 @@ export const stories = [
             parentPath: projectsPath,
             returnPath: projectAnchor(project.id),
             sources: project.sources ?? [],
+            coverage: undefined,
             ...storyContent[project.story],
           },
         ]
