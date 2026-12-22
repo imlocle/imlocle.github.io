@@ -1,4 +1,6 @@
-.PHONY: help install run dev format format-check lint test check build preview clean
+.PHONY: help install run dev format format-check lint test check build preview clean release
+
+export V
 
 NPM ?= npm
 PYTHON ?= python3
@@ -18,10 +20,11 @@ help:
 	@echo "  make test            Build and test the static site"
 	@echo "  make check           Run lint, formatting, and site tests"
 	@echo ""
-	@echo "Build and preview"
+	@echo "Build and release"
 	@echo "  make build           Generate the production site"
 	@echo "  make preview         Build and serve the static site on localhost"
 	@echo "  make preview PORT=8080"
+	@echo "  make release V=X.Y.Z   Bump version, merge, tag, and push (triggers Pages CI)"
 	@echo "  make clean           Remove generated site output"
 
 install:
@@ -54,3 +57,6 @@ preview: build
 
 clean:
 	rm -rf dist dist-ssr
+
+release:
+	sh scripts/release.sh "$${V:-}" "$(NPM)"
