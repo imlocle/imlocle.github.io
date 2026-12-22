@@ -10,21 +10,21 @@ export default function About() {
     <div className="about-layout">
       <article>
         <PageTitle label="About me">Before software</PageTitle>
-        <p>
+        <p data-reveal="0">
           I studied history at UC Santa Cruz, where Alan Christy was my
           professor and mentor. I was part of the student research team on the
           Nagamine Project, a documentary about Akira Nagamine of Watsonville. I
           earned my BA in History in 2012 and studied abroad at Hanoi
           University.
         </p>
-        <p>
+        <p data-reveal="0">
           In Vietnam, I spent time talking with people about what they did for a
           living. One conversation I still remember was with a hotel
           receptionist. I contributed to{" "}
           <cite>It’s a Living: Work and Life in Vietnam Today</cite>, edited by
           my professor and mentor Gerard Sasges.
         </p>
-        <p>
+        <p data-reveal="0">
           I taught English with Interac in Tatsuno, Hyogo, Japan, from March
           2014 to April 2015. I also helped students learn data visualization at
           UC Irvine Extension and trained in Python, JavaScript, and Ruby at
@@ -45,7 +45,7 @@ export default function About() {
       </article>
       <aside>
         <Portrait about />
-        <div className="related-reading">
+        <div className="related-reading" data-reveal="0">
           <h2 className="eyebrow">Related reading</h2>
           <ul>
             <li>

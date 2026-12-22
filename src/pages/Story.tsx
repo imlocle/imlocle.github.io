@@ -72,7 +72,7 @@ export default function StoryPage({ story }: { story: Story }) {
         <span>{story.name}</span>
       </nav>
       <header>
-        <div className="story-identity">
+        <div className="story-identity gentle-entrance">
           <img src={story.mark} alt="" width="72" height="72" />
           <div>
             <strong>{story.name}</strong>
@@ -86,6 +86,7 @@ export default function StoryPage({ story }: { story: Story }) {
       {story.sections.map(section => (
         <section
           key={section.title}
+          data-reveal="0"
           className={
             section.title === "An example" ||
             section.title === "Six events, three people" ||
@@ -100,7 +101,7 @@ export default function StoryPage({ story }: { story: Story }) {
         </section>
       ))}
       {story.id === "alfred" && <AlfredDemo />}
-      <nav className="story-links" aria-label="More to explore">
+      <nav className="story-links" data-reveal="0" aria-label="More to explore">
         <div className="actions">
           <a className="action" href={story.returnPath}>
             <span aria-hidden="true">←</span> Back to {story.name} on{" "}

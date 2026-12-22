@@ -28,7 +28,7 @@ export function PageTitle({
   intro?: ReactNode;
 }) {
   return (
-    <header className="page-title">
+    <header className="page-title gentle-entrance">
       {label && <p className="eyebrow">{label}</p>}
       <h1>
         {children}
@@ -43,7 +43,9 @@ export function PageTitle({
 
 export function Portrait({ about = false }: { about?: boolean }) {
   return (
-    <div className={about ? "portrait portrait-small" : "portrait"}>
+    <div
+      className={about ? "portrait portrait-small" : "portrait gentle-entrance"}
+    >
       <img
         src="/brand/loc-le-480.webp"
         srcSet="/brand/loc-le-320.webp 320w, /brand/loc-le-480.webp 480w, /brand/loc-le-720.webp 720w, /brand/loc-le-960.webp 960w"
@@ -103,6 +105,7 @@ export function ExperienceRows({ preview = false }: { preview?: boolean }) {
         );
         return (
           <li
+            data-reveal={Math.min(index, 3)}
             key={role.id}
             id={preview ? undefined : role.id}
             tabIndex={preview ? undefined : -1}
@@ -124,7 +127,7 @@ export function ExperienceRows({ preview = false }: { preview?: boolean }) {
 export function FeaturedProjects({ listing = false }: { listing?: boolean }) {
   return (
     <ul className="project-tiles">
-      {projects.slice(0, 3).map(project => {
+      {projects.slice(0, 3).map((project, index) => {
         const artwork = (
           <span className="tile-top">
             <img
@@ -142,6 +145,7 @@ export function FeaturedProjects({ listing = false }: { listing?: boolean }) {
           <li
             key={project.id}
             id={listing ? project.id : undefined}
+            data-reveal={index}
             tabIndex={listing ? -1 : undefined}
           >
             {listing && project.id === "maccleaner" ? (

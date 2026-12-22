@@ -27,10 +27,15 @@ export default function Projects() {
         <FeaturedProjects listing />
       </section>
       <section className="more-projects">
-        <h2>More things I’ve built</h2>
+        <h2 data-reveal="0">More things I’ve built</h2>
         <ul className="project-rows">
-          {projects.slice(3).map(project => (
-            <li key={project.id} id={project.id} tabIndex={-1}>
+          {projects.slice(3).map((project, index) => (
+            <li
+              key={project.id}
+              id={project.id}
+              tabIndex={-1}
+              data-reveal={Math.min(index, 3)}
+            >
               <img
                 className="project-mark"
                 src={projectMark(project.id)}

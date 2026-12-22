@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <>
       <section className="hero" aria-labelledby="home-title">
-        <div>
+        <div className="gentle-entrance">
           <p className="eyebrow">
             Software engineer <span aria-hidden="true">/</span> Las Vegas, NV
           </p>
@@ -35,7 +35,7 @@ export default function Home() {
         <Portrait />
       </section>
       <section className="home-experience">
-        <div className="section-heading">
+        <div className="section-heading" data-reveal="0">
           <h2>Experience</h2>
           <a className="action" href={experiencePath}>
             All seven roles <Arrow />
@@ -44,7 +44,7 @@ export default function Home() {
         <ExperienceRows preview />
       </section>
       <section className="home-projects">
-        <div className="section-heading">
+        <div className="section-heading" data-reveal="0">
           <h2>Personal projects</h2>
           <a className="action" href={projectsPath}>
             All my projects <Arrow />
@@ -52,7 +52,7 @@ export default function Home() {
         </div>
         <FeaturedProjects />
       </section>
-      <section className="about-callout">
+      <section className="about-callout" data-reveal="0">
         <h2>Before software, I studied history.</h2>
         <p>
           I researched a documentary at UC Santa Cruz, contributed to a book

@@ -110,3 +110,53 @@ test("Alfred URLs use the local API Gateway route once", () => {
     "https://example.test/v1/ask"
   );
 });
+
+test("Writing prerenders all seven original posts and serves their artwork locally", async () => {
+  const posts = JSON.parse(
+    await readFile(new URL("../src/data/medium-posts.json", import.meta.url))
+  );
+  const html = await read("/writing/index.html");
+  const cards = [
+    ...html.matchAll(
+      /class="article-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g
+    ),
+  ];
+  assert.equal(cards.length, 7);
+  for (const post of posts) {
+    const original = new URL(post.link);
+    const matching = cards.filter(([, href]) => {
+      const destination = new URL(href.replaceAll("&amp;", "&"));
+      return (
+        destination.origin === original.origin &&
+        destination.pathname === original.pathname
+      );
+    });
+    assert.equal(matching.length, 1, post.title);
+    const [, href, card] = matching[0];
+    const destination = new URL(href.replaceAll("&amp;", "&"));
+    assert.equal(destination.href, original.href);
+    for (const key of new Set(original.searchParams.keys())) {
+      assert.deepEqual(
+        destination.searchParams.getAll(key),
+        original.searchParams.getAll(key)
+      );
+    }
+    assert.equal(destination.hash, original.hash);
+    assert.ok(
+      card.includes(`dateTime="${new Date(post.pubDate).toISOString()}"`)
+    );
+    const imageId = post.image
+      .split("*")
+      .at(-1)
+      .replace(/\.png$/, "");
+    assert.ok(card.includes(`src="/writing/${imageId}.webp"`));
+    assert.match(card, /width="960" height="540"/);
+    const file = await readFile(
+      new URL(`../dist/writing/${imageId}.webp`, import.meta.url)
+    );
+    assert.equal(file.toString("ascii", 8, 12), "WEBP");
+  }
+  assert.equal([...html.matchAll(/loading="lazy"/g)].length, 6);
+  assert.doesNotMatch(html, /cdn-images-1\.medium\.com/);
+  assert.match(html, /href="https:\/\/medium\.com\/@imlocle"/);
+});

@@ -1,7 +1,8 @@
-import { type ComponentType, useEffect } from "react";
+import { type ComponentType, useEffect, useRef } from "react";
 
 import Navbar from "@components/bar/Navbar";
 import Footer from "@components/page/Footer";
+import { useScrollReveal } from "@utils/useScrollReveal";
 
 function openMacCleaner() {
   let id: string;
@@ -26,6 +27,9 @@ export default function App({
   path: string;
   Page: ComponentType;
 }) {
+  const main = useRef<HTMLElement>(null);
+  useScrollReveal(main);
+
   useEffect(() => {
     if (path !== "/projects/") return;
     openMacCleaner();
@@ -54,7 +58,7 @@ export default function App({
         Skip to content
       </a>
       <Navbar path={path} />
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} ref={main}>
         <Page />
       </main>
       <Footer />
