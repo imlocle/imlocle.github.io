@@ -12,11 +12,16 @@ dist
 dist-ssr
 *.local
 
+# OS metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
-.DS_Store
 *.suo
 *.ntvs*
 *.njsproj
