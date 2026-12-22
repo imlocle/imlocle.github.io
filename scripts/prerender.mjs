@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import {
   alfredConfig,
   canonicalPages,
+  contactCaptchaEnabled,
   GITHUB_LINK,
   LINKEDIN_LINK,
   notFound,
@@ -90,7 +91,7 @@ function html(page, markup, indexable, hydrationPath) {
     ? `<div id="root" data-path="${hydrationPath}">`
     : '<div id="root">';
   // Only the enabled Alfred story can load the third-party widget and API.
-  const pageTemplate =
+  let pageTemplate =
     page.path === "/projects/alfred/" && indexable && alfredConfig
       ? template
           .replace(
@@ -106,6 +107,19 @@ function html(page, markup, indexable, hydrationPath) {
             `connect-src 'self' https://api.web3forms.com ${alfredConfig.origin};`
           )
       : template;
+
+  if (page.path === "/contact/" && indexable && contactCaptchaEnabled) {
+    const captchaSources = "https://hcaptcha.com https://*.hcaptcha.com";
+    pageTemplate = pageTemplate
+      .replace("script-src 'self';", `script-src 'self' ${captchaSources};`)
+      .replace("style-src 'self';", `style-src 'self' ${captchaSources};`)
+      .replace(
+        "connect-src 'self' https://api.web3forms.com;",
+        `connect-src 'self' https://api.web3forms.com ${captchaSources};`
+      )
+      .replace("frame-src 'none'", `frame-src ${captchaSources}`);
+  }
+
   return pageTemplate
     .replace("<!--page-metadata-->", () => metadata(page, indexable))
     .replace("<title>Loc Le</title>", "")

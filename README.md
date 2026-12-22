@@ -16,7 +16,7 @@ npm run test:site
 python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
-The Alfred story is always available. The live demo defaults to paused. To enable it after an authorized backend rollout, set the public build values `VITE_ALFRED_ENABLED=true`, `VITE_API_URL` and `VITE_TURNSTILE_SITE_KEY`. The API URL can be the HTTPS base, a URL ending in `/v1`, or the full `/v1/ask` endpoint. The Turnstile secret lives only in the backend. The widget and its content policy apply to the enabled Alfred story. The contact form independently uses `VITE_WEB3FORMS_ACCESS_KEY` and offers LinkedIn when unavailable. Use mocks for integration tests and `npm run test:alfred` after the ordinary disabled build.
+The Alfred story is always available. The live demo defaults to paused. To enable it after an authorized backend rollout, set the public build values `VITE_ALFRED_ENABLED=true`, `VITE_API_URL` and `VITE_TURNSTILE_SITE_KEY`. The API URL can be the HTTPS base, a URL ending in `/v1`, or the full `/v1/ask` endpoint. The Turnstile secret lives only in the backend. The widget and its content policy apply to the enabled Alfred story. Use mocks for integration tests and `npm run test:alfred` after the ordinary disabled build.
 
 Writing reads the last saved Medium feed in `src/data/medium-posts.json`. The local site build does not refresh the feed.
 
@@ -34,3 +34,12 @@ Run `npm run dev -- --host localhost --port 5173 --strictPort` and open
 The scenario selector simulates replies, loading, limited capacity, verification
 failure, and timeouts. The optional demo is browser-only and uses no Turnstile
 or API endpoint. Production builds discard the mock.
+
+
+## Contact form
+
+Set `VITE_WEB3FORMS_ACCESS_KEY` as a repository Actions secret for the production build. The Web3Forms access key identifies the form and is included in the browser bundle. Keep any private service credentials out of `VITE_*` values.
+
+Web3Forms applies its [built-in spam checks](https://docs.web3forms.com/getting-started/customizations/spam-protection). For an additional challenge, enable [hCaptcha enforcement](https://docs.web3forms.com/getting-started/customizations/spam-protection/hcaptcha) in the Web3Forms dashboard and set the corresponding public `VITE_WEB3FORMS_HCAPTCHA_SITE_KEY` as a repository Actions variable. Configure both together. Use the shared public site key documented by Web3Forms for a free plan or the site key configured for your form on a paid plan. Only a configured Contact page allows hCaptcha in its production content security policy.
+
+`npm run dev` on localhost shows a labeled contact preview with selectable success and failure responses, even when keys are configured. The preview simulates submission without sending email or loading hCaptcha. If a production build with hCaptcha is served on localhost, the form shows a verification message and keeps submission disabled. Static builds with no access key show LinkedIn and GitHub alternatives.

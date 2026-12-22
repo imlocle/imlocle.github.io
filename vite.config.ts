@@ -4,6 +4,7 @@ import path from "path";
 
 export default defineConfig(({ command }) => ({
   define: {
+    "import.meta.env.CONTACT_DEV_SERVER": JSON.stringify(command === "serve"),
     "import.meta.env.ALFRED_DEV_SERVER": JSON.stringify(command === "serve"),
   },
   plugins: [

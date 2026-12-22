@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 import {
@@ -8,6 +8,7 @@ import {
   experience,
   legacyDestination,
   legacyPaths,
+  LINKEDIN_LINK,
   projects,
   SITE_URL,
   stories,
@@ -159,4 +160,45 @@ test("Writing prerenders all seven original posts and serves their artwork local
   assert.equal([...html.matchAll(/loading="lazy"/g)].length, 6);
   assert.doesNotMatch(html, /cdn-images-1\.medium\.com/);
   assert.match(html, /href="https:\/\/medium\.com\/@imlocle"/);
+});
+
+test("the production Contact page offers fallback links and excludes the local form preview", async () => {
+  const html = await read("/contact/index.html");
+  assert.ok(html.includes(`href="${LINKEDIN_LINK}"`));
+  assert.match(html, /href="https:\/\/github\.com\/imlocle"/);
+  assert.doesNotMatch(html, /Preview result|Loading the local form preview/);
+  const files = await readdir(new URL("../dist/assets/", import.meta.url));
+  assert.ok(!files.some(file => file.startsWith("LocalContactForm-")));
+  for (const file of files.filter(file => file.endsWith(".js"))) {
+    assert.doesNotMatch(
+      await read("/assets/" + file),
+      /Preview complete\. No message was sent|Loading the local form preview/
+    );
+  }
+  for (const page of canonicalPages.filter(page => page.path !== "/contact/")) {
+    assert.doesNotMatch(
+      await read(page.path + "index.html"),
+      /https:\/\/(?:\*\.)?hcaptcha\.com/
+    );
+  }
+});
+
+test("Contact and Writing use the shared top-level page hero", async () => {
+  for (const [path, title, label] of [
+    ["/contact/", "Send me a note", "Contact"],
+    ["/writing/", "Writing", "Essays on Medium"],
+  ]) {
+    const html = await read(path + "index.html");
+    const hero = html.match(
+      /<main\b[^>]*><header class="page-title gentle-entrance">([\s\S]*?)<\/header>/
+    );
+    assert.ok(hero, path);
+    assert.ok(hero[1].includes(`<p class="eyebrow">${label}</p>`));
+    assert.ok(
+      hero[1].includes(
+        `<h1>${title}<span class="period" aria-hidden="true">.</span></h1>`
+      )
+    );
+    assert.match(hero[1], /<p class="lede">/);
+  }
 });

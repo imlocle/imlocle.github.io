@@ -1,31 +1,35 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
-import { VITE_WEB3FORMS_ACCESS_KEY } from "@config/config";
-import { WEB3FORMS_API_URL } from "@utils/constants";
-import { postJson, RequestError } from "@utils/requests";
+import { RequestError } from "@utils/requests";
 import { useSubmission } from "@utils/useSubmission";
 
 const empty = { name: "", email: "", message: "" };
 
-export default function ContactForm() {
+export type ContactDetails = typeof empty;
+
+export default function ContactForm({
+  deliver,
+  notice,
+  challenge,
+  ready = true,
+}: {
+  deliver: (details: ContactDetails, signal: AbortSignal) => Promise<string>;
+  notice: ReactNode;
+  challenge?: ReactNode;
+  ready?: boolean;
+}) {
   const [values, setValues] = useState(empty);
   const { status, submit } = useSubmission();
   const pending = status.kind === "pending";
 
-  if (!VITE_WEB3FORMS_ACCESS_KEY)
-    return (
-      <p>
-        The contact form is unavailable here. You can send me a note on
-        LinkedIn.
-      </p>
-    );
-
   return (
     <form
       className="message-form"
+      method="post"
       aria-describedby="contact-service"
       onSubmit={event => {
         event.preventDefault();
+        if (!ready) return;
         const details = {
           name: values.name.trim(),
           email: values.email.trim(),
@@ -36,28 +40,15 @@ export default function ContactForm() {
             throw new RequestError(
               "Please enter your name, email, and a message."
             );
-          const response = await postJson(
-            WEB3FORMS_API_URL,
-            {
-              ...details,
-              access_key: VITE_WEB3FORMS_ACCESS_KEY,
-              subject: "A note from imlocle.com",
-            },
-            signal
-          );
-          if (!("success" in response) || response.success !== true) {
-            throw new RequestError(
-              "The service didn’t accept your note. Please try again or find me on LinkedIn."
-            );
+          const message = await deliver(details, signal);
+          if (!signal.aborted) {
+            setValues(current => (current === values ? empty : current));
           }
-          setValues(current => (current === values ? empty : current));
-          return "Your note was sent.";
+          return message;
         });
       }}
     >
-      <p id="contact-service">
-        This form sends your name, email, and message through Web3Forms.
-      </p>
+      <div id="contact-service">{notice}</div>
       <label htmlFor="name">Name</label>
       <input
         id="name"
@@ -91,13 +82,14 @@ export default function ContactForm() {
           setValues({ ...values, message: event.target.value })
         }
       />
+      {challenge}
       <button
         className="button"
         type="submit"
-        disabled={pending}
+        disabled={pending || !ready}
         aria-describedby="contact-status"
       >
-        Send note
+        {pending ? "Sending…" : "Send message"}
       </button>
       <p
         id="contact-status"

@@ -25,3 +25,5 @@ export { alfredEndpoint } from "@utils/requests";
 
 export { alfredConfig, getAlfredConfig } from "@config/alfred";
 export { alfredError, askAlfred, questionSize } from "@utils/alfredApi";
+
+export { contactCaptchaEnabled } from "@config/config";
