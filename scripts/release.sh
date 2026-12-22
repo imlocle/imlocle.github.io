@@ -15,8 +15,10 @@ printf '%s\n' "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9]
 [ -z "$(git status --porcelain)" ] || fail "Review and commit or set aside all pending changes before releasing."
 git fetch origin --tags
 
-[ "$(git rev-parse main)" = "$(git rev-parse origin/main)" ] ||
+git merge-base --is-ancestor origin/main main ||
   fail "Sync local main with origin/main before releasing."
+git merge-base --is-ancestor main dev ||
+  fail "Merge main into dev and resolve conflicts before releasing."
 git merge-base --is-ancestor origin/dev dev ||
   fail "Sync dev with origin/dev before releasing."
 
@@ -26,16 +28,15 @@ if git show-ref --verify --quiet "refs/tags/$tag"; then
 fi
 
 npm_command=${2:-npm}
-"$npm_command" version "$version" --no-git-tag-version --ignore-scripts
-git commit --only -m "chore(release): bump version to $version" -- package.json package-lock.json
+"$npm_command" version "$version" --allow-same-version --no-git-tag-version --ignore-scripts
+if ! git diff --quiet -- package.json package-lock.json; then
+  git commit --only -m "chore(release): bump version to $version" -- package.json package-lock.json
+fi
 
 git switch main
-if ! git merge --no-edit dev; then
-  if git rev-parse --quiet --verify MERGE_HEAD >/dev/null; then
-    git merge --abort
-  fi
+if ! git merge --ff-only dev; then
   git switch dev
-  fail "Could not merge dev into main. Resolve the conflict before releasing."
+  fail "Could not fast-forward main to dev. Merge main into dev before releasing."
 fi
 
 if ! make check NPM="$npm_command" || ! "$npm_command" run test:alfred; then
