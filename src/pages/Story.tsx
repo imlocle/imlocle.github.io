@@ -8,8 +8,26 @@ import { PAUSED, UNAVAILABLE } from "@utils/alfredApi";
 
 const AlfredChat = lazy(() => import("@components/feature/AlfredChat"));
 
+const LocalAlfred =
+  import.meta.env.ALFRED_DEV_SERVER &&
+  import.meta.env.DEV &&
+  import.meta.env.VITE_ALFRED_MOCK === "true"
+    ? lazy(() => import("@components/feature/LocalAlfred"))
+    : null;
+
 function AlfredDemo() {
   const [opened, setOpened] = useState(false);
+  if (
+    LocalAlfred &&
+    typeof window !== "undefined" &&
+    window.location.origin === "http://localhost:5173"
+  ) {
+    return (
+      <Suspense fallback={<p role="status">Loading the local demo…</p>}>
+        <LocalAlfred />
+      </Suspense>
+    );
+  }
   return (
     <section className="demo-panel" id="ask-alfred" tabIndex={-1}>
       <h2>Ask Alfred</h2>

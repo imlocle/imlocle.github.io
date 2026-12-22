@@ -2,7 +2,10 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  define: {
+    "import.meta.env.ALFRED_DEV_SERVER": JSON.stringify(command === "serve"),
+  },
   plugins: [
     react(),
     {
@@ -42,4 +45,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

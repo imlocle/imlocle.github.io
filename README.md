@@ -19,3 +19,18 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 The Alfred story is always available. The live demo defaults to paused. To enable it after an authorized backend rollout, set the public build values `VITE_ALFRED_ENABLED=true`, `VITE_API_URL` and `VITE_TURNSTILE_SITE_KEY`. The API URL can be the HTTPS base, a URL ending in `/v1`, or the full `/v1/ask` endpoint. The Turnstile secret lives only in the backend. The widget and its content policy apply to the enabled Alfred story. The contact form independently uses `VITE_WEB3FORMS_ACCESS_KEY` and offers LinkedIn when unavailable. Use mocks for integration tests and `npm run test:alfred` after the ordinary disabled build.
 
 Writing reads the last saved Medium feed in `src/data/medium-posts.json`. The local site build does not refresh the feed.
+
+### Local Alfred demo
+
+Copy the two safe flags below to your ignored `.env.local`, then restart Vite.
+
+```dotenv
+VITE_ALFRED_ENABLED=false
+VITE_ALFRED_MOCK=true
+```
+
+Run `npm run dev -- --host localhost --port 5173 --strictPort` and open
+[the local Alfred story](http://localhost:5173/projects/alfred/#ask-alfred).
+The scenario selector simulates replies, loading, limited capacity, verification
+failure, and timeouts. The optional demo is browser-only and uses no Turnstile
+or API endpoint. Production builds discard the mock.

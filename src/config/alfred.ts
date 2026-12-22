@@ -3,8 +3,7 @@ import { alfredEndpoint } from "@utils/requests";
 export function getAlfredConfig(
   enabled: string | undefined,
   base: string | undefined,
-  siteKey: string | undefined,
-  local = false
+  siteKey: string | undefined
 ) {
   if (
     enabled !== "true" ||
@@ -17,19 +16,17 @@ export function getAlfredConfig(
   try {
     const url = new URL(base);
     if (url.username || url.password || url.search || url.hash) return null;
-    const localhost =
-      local && url.hostname === "localhost" && url.protocol === "http:";
-    if (url.protocol !== "https:" && !localhost) return null;
+    if (url.protocol !== "https:") return null;
     return { endpoint: alfredEndpoint(url.href), origin: url.origin, siteKey };
   } catch {
     return null;
   }
 }
 
-export const alfredEnabled = import.meta.env.VITE_ALFRED_ENABLED === "true";
+export const alfredEnabled =
+  !import.meta.env.DEV && import.meta.env.VITE_ALFRED_ENABLED === "true";
 export const alfredConfig = getAlfredConfig(
-  import.meta.env.VITE_ALFRED_ENABLED,
+  alfredEnabled ? "true" : undefined,
   import.meta.env.VITE_API_URL,
-  import.meta.env.VITE_TURNSTILE_SITE_KEY,
-  import.meta.env.DEV
+  import.meta.env.VITE_TURNSTILE_SITE_KEY
 );

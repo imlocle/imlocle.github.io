@@ -814,3 +814,9 @@ summary:hover .arrow {
   width: 100%;
   min-width: 0;
 }
+
+.message-form select {
+  min-height: 44px;
+  max-width: 100%;
+  font: inherit;
+}

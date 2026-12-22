@@ -1,5 +1,6 @@
+import { transformWithEsbuild } from "vite";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
 
 import {
@@ -124,4 +125,46 @@ test("Alfred sends only the two agreed request fields with no redirects", async 
     askAlfred(endpoint, "Question", "new", signal),
     /unavailable/
   );
+});
+
+test("production omits local mock code even when built with the local flag", async () => {
+  const assets = new URL("assets/", root);
+  for (const name of await readdir(assets)) {
+    if (!name.endsWith(".js")) continue;
+    const content = await readFile(new URL(name, assets), "utf8");
+    assert.doesNotMatch(
+      name + content,
+      /LocalAlfred|Simulated scenario|Replies stay in this browser/
+    );
+  }
+});
+
+test("the local mock returns deterministic public replies and controlled scenarios", async () => {
+  const source = new URL("../src/utils/localAlfred.ts", import.meta.url);
+  const { code } = await transformWithEsbuild(
+    await readFile(source, "utf8"),
+    source.pathname,
+    { format: "esm" }
+  );
+  const module = await import(
+    "data:text/javascript;base64," + Buffer.from(code).toString("base64")
+  );
+  assert.match(
+    module.localOutcome("What is FileSling?", "reply").reply,
+    /Raspberry Pi/
+  );
+  assert.deepEqual(module.localOutcome("question", "visitor").error, [
+    429,
+    "VISITOR_MINUTE_LIMIT",
+    20,
+  ]);
+  assert.deepEqual(module.localOutcome("question", "global").error, [
+    429,
+    "GLOBAL_DAY_LIMIT",
+    7200,
+  ]);
+  assert.equal(module.localOutcome("question", "verification").error[0], 403);
+  assert.equal(module.localOutcome("question", "unavailable").error[0], 503);
+  assert.ok(module.localOutcome("question", "slow").delay < 3500);
+  assert.ok(module.localOutcome("question", "timeout").delay > 3500);
 });
