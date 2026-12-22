@@ -2,7 +2,9 @@ import { lazy, Suspense, useState } from "react";
 
 import { Arrow, SourceLinks } from "@components/page/Portfolio";
 import { type Story, stories, storyPath } from "@data/stories";
-import { VITE_API_URL } from "@config/config";
+import AlfredAlternatives from "@components/feature/AlfredAlternatives";
+import { alfredConfig, alfredEnabled } from "@config/alfred";
+import { PAUSED, UNAVAILABLE } from "@utils/alfredApi";
 
 const AlfredChat = lazy(() => import("@components/feature/AlfredChat"));
 
@@ -12,17 +14,20 @@ function AlfredDemo() {
     <section className="demo-panel" id="ask-alfred" tabIndex={-1}>
       <h2>Ask Alfred</h2>
       <p>
-        Your question goes to an AI service. Please leave out confidential
-        information.
+        Cloudflare verifies that you’re human before you send a question to the
+        AI service. Please leave out confidential information.
       </p>
-      {!VITE_API_URL ? (
-        <p>
-          The demo is unavailable here. You can still read about how I built
-          Alfred above.
-        </p>
+      {!alfredConfig ? (
+        <>
+          <p>{alfredEnabled ? UNAVAILABLE : PAUSED}</p>
+          <AlfredAlternatives />
+        </>
       ) : opened ? (
         <Suspense fallback={<p role="status">Loading the demo…</p>}>
-          <AlfredChat />
+          <AlfredChat
+            endpoint={alfredConfig.endpoint}
+            siteKey={alfredConfig.siteKey}
+          />
         </Suspense>
       ) : (
         <button

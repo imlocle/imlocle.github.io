@@ -71,7 +71,7 @@ const storyContent = {
   alfred: {
     title: "Can a chatbot help you explore this site?",
     intro:
-      "I built Alfred so visitors could ask about a project in their own words. Try asking what I built FileSling for.",
+      "I built Alfred so visitors could ask about a project in their own words.",
     sections: [
       {
         title: "Behind the reply",
@@ -79,7 +79,7 @@ const storyContent = {
       },
       {
         title: "A budget for questions",
-        text: "I chose to cache answers and cap daily use. A repeated question can skip a model call, and a daily limit bounds usage. A cached answer can lag behind a site update, and a limit can turn away a visitor on a busy day.",
+        text: "The demo limits questions per visitor and caps model attempts across all visitors. It can reuse answers to a small set of public questions. The site stays readable when the demo is paused or reaches a limit.",
       },
       {
         title: "What I trust it with",

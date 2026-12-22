@@ -27,6 +27,8 @@ jobs:
       - name: Build site
         run: npm run build
         env:
+          VITE_ALFRED_ENABLED: ${{ vars.VITE_ALFRED_ENABLED || 'false' }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
           VITE_WEB3FORMS_ACCESS_KEY: ${{ secrets.VITE_WEB3FORMS_ACCESS_KEY }}
 

@@ -17,7 +17,8 @@
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist",
     "deploy:token": "gh-pages -d dist -r https://${GH_TOKEN}@github.com/imlocle/imlocle.github.io.git",
-    "test:site": "node --test scripts/check-site.mjs"
+    "test:site": "node --test scripts/check-site.mjs",
+    "test:alfred": "node --test scripts/check-alfred.mjs"
   },
   "dependencies": {
     "dotenv": "^17.2.2",

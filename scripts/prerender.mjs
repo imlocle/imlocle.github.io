@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 import {
+  alfredConfig,
   canonicalPages,
   GITHUB_LINK,
   LINKEDIN_LINK,
@@ -88,7 +89,24 @@ function html(page, markup, indexable, hydrationPath) {
   const root = hydrationPath
     ? `<div id="root" data-path="${hydrationPath}">`
     : '<div id="root">';
-  return template
+  // Only the enabled Alfred story can load the third-party widget and API.
+  const pageTemplate =
+    page.path === "/projects/alfred/" && indexable && alfredConfig
+      ? template
+          .replace(
+            "script-src 'self';",
+            "script-src 'self' https://challenges.cloudflare.com;"
+          )
+          .replace(
+            "frame-src 'none'",
+            "frame-src https://challenges.cloudflare.com"
+          )
+          .replace(
+            "connect-src 'self' https://api.web3forms.com;",
+            `connect-src 'self' https://api.web3forms.com ${alfredConfig.origin};`
+          )
+      : template;
+  return pageTemplate
     .replace("<!--page-metadata-->", () => metadata(page, indexable))
     .replace("<title>Loc Le</title>", "")
     .replace('<div id="root"></div>', () => root + markup + "</div>");

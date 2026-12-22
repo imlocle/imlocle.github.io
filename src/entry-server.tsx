@@ -22,3 +22,6 @@ export { experience } from "@data/experience";
 export { projects } from "@data/projects";
 export { stories } from "@data/stories";
 export { alfredEndpoint } from "@utils/requests";
+
+export { alfredConfig, getAlfredConfig } from "@config/alfred";
+export { alfredError, askAlfred, questionSize } from "@utils/alfredApi";

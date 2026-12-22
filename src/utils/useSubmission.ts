@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { REQUEST_TIMEOUT_MS, RequestError } from "@utils/requests";
 
@@ -7,7 +7,10 @@ type Status = {
   message: string;
 };
 
-export function useSubmission() {
+export function useSubmission(
+  timeoutMs = REQUEST_TIMEOUT_MS,
+  unavailableMessage?: string
+) {
   const [status, setStatus] = useState<Status>({ kind: "idle", message: "" });
   const active = useRef<AbortController | null>(null);
   useEffect(
@@ -29,9 +32,10 @@ export function useSubmission() {
       active.current = null;
       setStatus({
         kind: "error",
-        message: "The request timed out. Please try again.",
+        message:
+          unavailableMessage ?? "The request timed out. Please try again.",
       });
-    }, REQUEST_TIMEOUT_MS);
+    }, timeoutMs);
     try {
       const message = await task(controller.signal);
       if (active.current === controller)
@@ -43,7 +47,8 @@ export function useSubmission() {
           message:
             error instanceof RequestError
               ? error.message
-              : "The service returned an unreadable reply or couldn’t be reached. Please try again.",
+              : (unavailableMessage ??
+                "The service returned an unreadable reply or couldn’t be reached. Please try again."),
         });
       }
     } finally {
@@ -52,11 +57,11 @@ export function useSubmission() {
     }
   }
 
-  function cancel() {
+  const cancel = useCallback(() => {
     active.current?.abort();
     active.current = null;
     setStatus({ kind: "idle", message: "Request canceled." });
-  }
+  }, []);
 
   return { status, submit, cancel };
 }

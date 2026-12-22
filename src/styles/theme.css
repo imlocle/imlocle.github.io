@@ -809,3 +809,8 @@ summary:hover .arrow {
     display: flex;
   }
 }
+
+.alfred-verification {
+  width: 100%;
+  min-width: 0;
+}

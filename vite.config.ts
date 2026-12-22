@@ -11,7 +11,7 @@ export default defineConfig({
       transformIndexHtml: html =>
         html.replace(
           "<!--production-policy-->",
-          `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.web3forms.com https://un5ya4a01e.execute-api.us-west-1.amazonaws.com; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">`
+          `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.web3forms.com; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">`
         ),
     },
   ],
