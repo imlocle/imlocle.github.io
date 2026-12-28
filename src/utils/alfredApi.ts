@@ -3,9 +3,11 @@ import { RequestError } from "@utils/requests";
 export const ALFRED_TIMEOUT_MS = 20_000;
 export const MAX_QUESTION = 500;
 export const EXAMPLE_QUESTIONS = [
-  "What is FileSling for?",
+  "What has Loc built with AWS?",
+  "How does Loc's AI server work?",
   "What did Loc build at Neptune?",
-  "What kinds of projects does Loc build?",
+  "Tell me about FileSling.",
+  "How was Alfred built?",
 ];
 
 export const PAUSED =

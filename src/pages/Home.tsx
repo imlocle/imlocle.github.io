@@ -1,4 +1,5 @@
 import {
+  AlfredCallout,
   Arrow,
   ExperienceRows,
   FeaturedProjects,
@@ -52,6 +53,7 @@ export default function Home() {
         </div>
         <FeaturedProjects />
       </section>
+      <AlfredCallout />
       <section className="about-callout" data-reveal="0">
         <h2>Before software, I studied history.</h2>
         <p>

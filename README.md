@@ -16,7 +16,9 @@ npm run test:site
 python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
-The Alfred story is always available. The live demo defaults to paused. To enable it after an authorized backend rollout, set the public build values `VITE_ALFRED_ENABLED=true`, `VITE_API_URL` and `VITE_TURNSTILE_SITE_KEY`. The API URL can be the HTTPS base, a URL ending in `/v1`, or the full `/v1/ask` endpoint. The Turnstile secret lives only in the backend. The widget and its content policy apply to the enabled Alfred story. Use mocks for integration tests and `npm run test:alfred` after the ordinary disabled build.
+The [Alfred story and demo](https://imlocle.com/projects/alfred/#ask-alfred) defaults to paused. After the backend rollout is verified and activation is approved, go to **Settings → Secrets and variables → Actions**. Under **Variables**, set `VITE_TURNSTILE_SITE_KEY` to the public widget key and `VITE_ALFRED_ENABLED` to `true`. Under **Secrets**, set `VITE_API_URL` to the HTTPS API origin, origin plus `/v1`, or the full `/v1/ask` endpoint. The URL is compiled into the public bundle even though the workflow reads it from Secrets. The Turnstile secret lives on the backend. The enabled build fails on invalid configuration and scopes the widget and API content policy to the Alfred story.
+
+Run **Deploy to GitHub Pages** from `main` to pick up approved setting changes. The workflow also runs on pushes to `main`. To pause the demo, disable the backend first, set `VITE_ALFRED_ENABLED=false`, and run the workflow again. Use `npm run test:alfred` after a disabled build and after an isolated enabled build with synthetic configuration.
 
 Writing reads the last saved Medium feed in `src/data/medium-posts.json`. The local site build does not refresh the feed.
 

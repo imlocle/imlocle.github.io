@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 
 import {
   alfredConfig,
+  alfredEnabled,
   canonicalPages,
   contactCaptchaEnabled,
   GITHUB_LINK,
@@ -15,6 +16,11 @@ import {
   THEME_COLOR,
   workDirectory,
 } from "../dist-ssr/entry-server.js";
+
+if (alfredEnabled && !alfredConfig)
+  throw new Error(
+    "Enabled Alfred requires a valid HTTPS API URL and production Turnstile site key."
+  );
 
 const output = "dist";
 const template = await readFile(join(output, "index.html"), "utf8");

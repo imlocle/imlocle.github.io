@@ -34,8 +34,9 @@ function AlfredDemo() {
     <section className="demo-panel" id="ask-alfred" tabIndex={-1}>
       <h2>Ask Alfred</h2>
       <p>
-        Cloudflare verifies that you’re human before you send a question to the
-        AI service. Please leave out confidential information.
+        This demo allows up to five questions per UTC day per network address.
+        Please avoid sharing sensitive information. Alfred answers each question
+        independently, and AI-generated answers may contain inaccuracies.
       </p>
       {!alfredConfig ? (
         <>

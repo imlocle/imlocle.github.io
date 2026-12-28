@@ -4,6 +4,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
 
 import {
+  alfredConfig,
   alfredError,
   askAlfred,
   getAlfredConfig,
@@ -13,23 +14,42 @@ import {
 const fakeSiteKey = "synthetic_site_key_001";
 const root = new URL("../dist/", import.meta.url);
 
-test("the ordinary static build has chat off with links to the rest of the site", async () => {
+test("the static build scopes Alfred to its project story and respects the switch", async () => {
   const story = await readFile(
     new URL("projects/alfred/index.html", root),
     "utf8"
   );
   const contact = await readFile(new URL("contact/index.html", root), "utf8");
-  assert.match(
-    story,
-    /The live demo is paused\. You can still read how I built Alfred\./
-  );
-  for (const path of ["/experience/", "/projects/", "/contact/"]) {
-    assert.ok(story.includes(`href="${path}"`));
+  for (const page of ["index.html", "projects/index.html"]) {
+    const html = await readFile(new URL(page, root), "utf8");
+    assert.match(html, /href="\/projects\/alfred\/#ask-alfred"/);
+    assert.doesNotMatch(html, /challenges\.cloudflare\.com/);
   }
-  assert.doesNotMatch(
-    story + contact,
-    /challenges\.cloudflare\.com|Open the demo|PRIVATE_SYNTHETIC/
-  );
+  assert.match(story, /five questions per UTC day per network address/);
+  assert.doesNotMatch(contact, /challenges\.cloudflare\.com|Open the demo/);
+  assert.doesNotMatch(story + contact, /PRIVATE_SYNTHETIC/);
+  if (alfredConfig) {
+    assert.match(story, /Open the demo/);
+    assert.match(
+      story,
+      /script-src 'self' https:\/\/challenges\.cloudflare\.com/
+    );
+    assert.match(story, /frame-src https:\/\/challenges\.cloudflare\.com/);
+    assert.ok(
+      story.includes(
+        `connect-src 'self' https://api.web3forms.com ${alfredConfig.origin};`
+      )
+    );
+  } else {
+    assert.match(
+      story,
+      /The live demo is paused\. You can still read how I built Alfred\./
+    );
+    for (const path of ["/experience/", "/projects/", "/contact/"]) {
+      assert.ok(story.includes(`href="${path}"`));
+    }
+    assert.doesNotMatch(story, /challenges\.cloudflare\.com|Open the demo/);
+  }
 });
 
 test("enablement requires exact true, HTTPS and a public site key", () => {
@@ -44,6 +64,10 @@ test("enablement requires exact true, HTTPS and a public site key", () => {
     "http://mock.example",
     "https://u:p@mock.example",
     "https://mock.example?x=y",
+    "https://mock.example/#ask",
+    "https://mock.example/v1/v1",
+    "https://mock.example/v1/ask/v1/ask",
+    "https://mock.example/v2",
     "javascript:alert(1)",
   ]) {
     assert.equal(getAlfredConfig("true", endpoint, fakeSiteKey), null);
@@ -52,6 +76,15 @@ test("enablement requires exact true, HTTPS and a public site key", () => {
     getAlfredConfig("true", "https://mock.example", undefined),
     null
   );
+  for (const dummyKey of [
+    "1x00000000000000000000AA",
+    "3x00000000000000000000FF",
+  ]) {
+    assert.equal(
+      getAlfredConfig("true", "https://mock.example", dummyKey),
+      null
+    );
+  }
   for (const base of [
     "https://mock.example",
     "https://mock.example/v1/",
@@ -152,6 +185,22 @@ test("the local mock returns deterministic public replies and controlled scenari
   assert.match(
     module.localOutcome("What is FileSling?", "reply").reply,
     /Raspberry Pi/
+  );
+  assert.match(
+    module.localOutcome("How does Loc's AI server work?", "reply").reply,
+    /Ubuntu Server/
+  );
+  assert.match(
+    module.localOutcome("What did Loc build at Neptune?", "reply").reply,
+    /TypeScript and Node.js mobile backend/
+  );
+  assert.match(
+    module.localOutcome("What is MacCleaner?", "reply").reply,
+    /Trash/
+  );
+  assert.match(
+    module.localOutcome("What's the weather?", "reply").reply,
+    /don’t have enough public information/
   );
   assert.deepEqual(module.localOutcome("question", "visitor").error, [
     429,

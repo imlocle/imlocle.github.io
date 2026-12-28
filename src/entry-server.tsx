@@ -24,7 +24,7 @@ export { stories } from "@data/stories";
 export { referralUrl } from "@utils/referralUrl";
 export { alfredEndpoint } from "@utils/requests";
 
-export { alfredConfig, getAlfredConfig } from "@config/alfred";
+export { alfredConfig, alfredEnabled, getAlfredConfig } from "@config/alfred";
 export { alfredError, askAlfred, questionSize } from "@utils/alfredApi";
 
 export { contactCaptchaEnabled } from "@config/config";

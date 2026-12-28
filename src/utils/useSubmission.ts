@@ -9,7 +9,9 @@ type Status = {
 
 export function useSubmission(
   timeoutMs = REQUEST_TIMEOUT_MS,
-  unavailableMessage?: string
+  unavailableMessage?: string,
+  timeoutMessage = unavailableMessage ??
+    "The request timed out. Please try again."
 ) {
   const [status, setStatus] = useState<Status>({ kind: "idle", message: "" });
   const active = useRef<AbortController | null>(null);
@@ -32,8 +34,7 @@ export function useSubmission(
       active.current = null;
       setStatus({
         kind: "error",
-        message:
-          unavailableMessage ?? "The request timed out. Please try again.",
+        message: timeoutMessage,
       });
     }, timeoutMs);
     try {

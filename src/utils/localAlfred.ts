@@ -21,15 +21,31 @@ const exampleReplies = [
     "Loc built FileSling to move files from a Mac to a Raspberry Pi or Android device.",
   ],
   [
-    /neptune|pipeline/i,
-    "At Neptune, Loc led backend work and built a pipeline that exported DynamoDB events as Parquet for analytics in Athena.",
+    /neptune/i,
+    "At Neptune, Loc led the TypeScript and Node.js mobile backend and used Python for separate APIs and a scheduled analytics export to S3.",
+  ],
+  [
+    /ai server|ollama/i,
+    "Loc repurposed a 2013 MacBook Pro running Ubuntu Server for CPU-based generation and embeddings with Ollama, and transcription with whisper.cpp.",
+  ],
+  [
+    /alfred/i,
+    "The live Alfred uses a Python Lambda, reviewed public records in S3 and Amazon Bedrock Nova Lite. Turnstile and DynamoDB help enforce usage limits.",
+  ],
+  [
+    /mac ?cleaner/i,
+    "MacCleaner is a Swift and SwiftUI macOS app. It analyzes storage and moves explicitly selected, validated cleanup candidates to Trash.",
+  ],
+  [
+    /aws|pipeline/i,
+    "Loc built serverless APIs and an analytics export at Neptune. At Envia he worked on invitation delivery using SQS, Step Functions and SES.",
   ],
   [
     /apex|racing|telemetry/i,
     "Apex experiments with feedback from racing sessions. GT7 Telemetry captures UDP packets for later analysis.",
   ],
   [
-    /experience|work|aethra|aws/i,
+    /experience|aethra/i,
     "Loc is a software engineer and co-founder and CTO of Aethra Systems. His work includes backend services, cloud integrations and data pipelines.",
   ],
   [
@@ -58,6 +74,6 @@ export function localOutcome(
   }
   const reply =
     exampleReplies.find(([pattern]) => pattern.test(question))?.[1] ??
-    "Loc builds backend systems, data tools and personal projects. Try asking about FileSling, Neptune or racing telemetry.";
+    "I don’t have enough public information to answer that. Try asking about FileSling, Neptune or AI Server.";
   return { delay, reply } as const;
 }

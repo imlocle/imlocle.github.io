@@ -43,6 +43,21 @@ export function PageTitle({
   );
 }
 
+export function AlfredCallout() {
+  return (
+    <section className="about-callout">
+      <h2>Meet Alfred</h2>
+      <p>
+        Ask my AI assistant about my engineering experience, projects and
+        technical decisions.
+      </p>
+      <a className="action" href={storyPath("alfred") + "#ask-alfred"}>
+        Ask Alfred <Arrow />
+      </a>
+    </section>
+  );
+}
+
 export function Portrait({ about = false }: { about?: boolean }) {
   return (
     <div

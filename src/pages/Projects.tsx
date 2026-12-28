@@ -1,5 +1,6 @@
 import ExternalLink from "@components/page/ExternalLink";
 import {
+  AlfredCallout,
   Arrow,
   FeaturedProjects,
   PageTitle,
@@ -31,6 +32,7 @@ export default function Projects() {
         <h2 className="sr-only">Featured personal projects</h2>
         <FeaturedProjects listing />
       </section>
+      <AlfredCallout />
       <section className="more-projects">
         <h2 data-reveal="0">More things I’ve built</h2>
         <ul className="project-rows">

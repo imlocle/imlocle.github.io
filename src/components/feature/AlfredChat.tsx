@@ -31,7 +31,8 @@ export default function AlfredChat({
   const widget = useRef<{ api: Turnstile; id: string } | null>(null);
   const { status, submit, cancel } = useSubmission(
     ALFRED_TIMEOUT_MS,
-    UNAVAILABLE
+    UNAVAILABLE,
+    "The request timed out. Complete a fresh verification if you want to try again."
   );
   const pending = status.kind === "pending";
   const tooLong = questionSize(question) > MAX_QUESTION;
