@@ -200,7 +200,7 @@ test("the local mock returns deterministic public replies and controlled scenari
   );
   assert.match(
     module.localOutcome("What's the weather?", "reply").reply,
-    /don’t have enough public information/
+    /don't have enough public information/
   );
   assert.deepEqual(module.localOutcome("question", "visitor").error, [
     429,

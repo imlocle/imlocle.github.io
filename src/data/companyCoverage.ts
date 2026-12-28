@@ -47,7 +47,7 @@ export const companyCoverage: Record<"envia" | "neptune", CompanyCoverageData> =
           href: "https://www.slashgear.com/1956439/what-is-neptune-app-who-owns-the-social-media-company/",
           published: "2025-09-05",
           description:
-            "An overview of Neptune’s ownership and how it approached feed customization and engagement counts.",
+            "An overview of Neptune's ownership and how it approached feed customization and engagement counts.",
         },
       ],
     },
@@ -69,7 +69,7 @@ export const companyCoverage: Record<"envia" | "neptune", CompanyCoverageData> =
           title: "Envia Together",
           href: "https://www.chuckgamble.com/envia",
           description:
-            "The lead designer’s portfolio shows how research, journey maps, and prototypes informed Envia’s family calendar design.",
+            "The lead designer's portfolio shows how research, journey maps, and prototypes informed Envia's family calendar design.",
         },
         {
           publication: "Quiet and Strong",

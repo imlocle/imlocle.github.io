@@ -20,7 +20,7 @@ export default function Web3FormsContact({
       notice={
         <p>
           This form sends your name, email, and message through Web3Forms.
-          {siteKey && " hCaptcha checks that you’re human."}
+          {siteKey && " hCaptcha checks that you're human."}
         </p>
       }
       ready={!siteKey || Boolean(token)}
@@ -52,7 +52,7 @@ export default function Web3FormsContact({
           );
           if (!("success" in response) || response.success !== true) {
             throw new RequestError(
-              "The service didn’t accept your note. Please try again or find me on LinkedIn."
+              "The service didn't accept your note. Please try again or find me on LinkedIn."
             );
           }
           return "Your note was sent.";

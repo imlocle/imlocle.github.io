@@ -5,7 +5,7 @@ export default function Experience() {
     <>
       <PageTitle
         label="Professional timeline"
-        intro="My first software job involved collecting retail prices. Since then, I’ve worked on everything from billing systems to the backend of a social app."
+        intro="My first software job involved collecting retail prices. Since then, I've worked on everything from billing systems to the backend of a social app."
       >
         Experience
       </PageTitle>

@@ -111,7 +111,7 @@ export const caseStudies = {
       },
       {
         title: "What Alfred can read",
-        text: "The generation path reads a revision-pinned object of curated public portfolio records from S3. It ranks records by matches in titles, summaries, and topic terms, then sends up to three public summaries with the question. The request contains the visitor’s question and selected public context, so the interface asks visitors to leave out confidential information. Coverage is limited to the curated records and their wording. The model can still return an inaccurate answer, and I use the project pages as the reference.",
+        text: "The generation path reads a revision-pinned object of curated public portfolio records from S3. It ranks records by matches in titles, summaries, and topic terms, then sends up to three public summaries with the question. The request contains the visitor's question and selected public context, so the interface asks visitors to leave out confidential information. Coverage is limited to the curated records and their wording. The model can still return an inaccurate answer, and I use the project pages as the reference.",
       },
       {
         title: "What I can verify offline",

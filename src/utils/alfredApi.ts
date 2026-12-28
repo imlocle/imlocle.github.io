@@ -53,13 +53,13 @@ export function alfredError(
         : null
   );
   if (status === 403)
-    return "Verification didn’t go through. Complete a fresh check to try again.";
+    return "Verification didn't go through. Complete a fresh check to try again.";
   if (status === 429) {
     switch (code) {
       case "VISITOR_MINUTE_LIMIT":
-        return "You’ve reached your short-term question limit." + retry;
+        return "You've reached your short-term question limit." + retry;
       case "VISITOR_DAY_LIMIT":
-        return "You’ve reached your daily visitor question limit." + retry;
+        return "You've reached your daily visitor question limit." + retry;
       case "GLOBAL_HOUR_LIMIT":
         return "Alfred has reached his shared hourly question limit." + retry;
       case "GLOBAL_DAY_LIMIT":

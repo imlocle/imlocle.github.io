@@ -25,7 +25,7 @@ export default function Contact() {
     <>
       <PageTitle
         label="Contact"
-        intro="I’d like to hear what you’re working on or what brought you here. Reach out about engineering roles, open-source collaboration, or just to say hello."
+        intro="I'd like to hear what you're working on or what brought you here. Reach out about engineering roles, open-source collaboration, or just to say hello."
       >
         Send me a note
       </PageTitle>

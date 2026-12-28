@@ -17,12 +17,12 @@ export default function Home() {
             Software engineer <span aria-hidden="true">/</span> Las Vegas, NV
           </p>
           <h1 id="home-title">
-            Hi, I’m Loc<span className="period">.</span>
+            Hi, I'm Loc<span className="period">.</span>
           </h1>
           <p className="lede">
-            I build backend systems and data tools as co-founder and CTO of
-            Aethra Systems. I also make apps for my Mac and experiment with
-            racing data.
+            I'm a software engineer with 10 years of experience building backend systems, cloud infrastructure and data platforms. I'm currently the co-founder and CTO of Aethra Systems.
+            <br></br><br></br>
+            Outside of work, I build Mac apps, experiment with self-hosted AI and explore racing telemetry.
           </p>
           <div className="actions hero-actions">
             <a className="button" href={experiencePath}>

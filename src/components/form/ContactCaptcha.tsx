@@ -27,7 +27,7 @@ const messages = {
   ready: "Complete the verification to send your message.",
   expired: "Verification expired. Please complete it again.",
   unavailable:
-    "Verification couldn’t load. You can contact me through LinkedIn instead.",
+    "Verification couldn't load. You can contact me through LinkedIn instead.",
   local:
     "Verification is unavailable on localhost. Use the local development preview to try the form.",
 };

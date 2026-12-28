@@ -16,7 +16,7 @@ export default function Projects() {
       <div className="index-heading">
         <PageTitle
           label="Tools and experiments"
-          intro="Sometimes I want to move a file. Sometimes I want to see what my racing data can tell me. Here’s what I’ve built in my own time."
+          intro="Sometimes I want to move a file. Sometimes I want to see what my racing data can tell me. Here's what I've built in my own time."
         >
           Personal projects
         </PageTitle>
@@ -34,7 +34,7 @@ export default function Projects() {
       </section>
       <AlfredCallout />
       <section className="more-projects">
-        <h2 data-reveal="0">More things I’ve built</h2>
+        <h2 data-reveal="0">More things I've built</h2>
         <ul className="project-rows">
           {remainingProjects.map((project, index) => (
             <li

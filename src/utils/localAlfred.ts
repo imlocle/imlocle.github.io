@@ -74,6 +74,6 @@ export function localOutcome(
   }
   const reply =
     exampleReplies.find(([pattern]) => pattern.test(question))?.[1] ??
-    "I don’t have enough public information to answer that. Try asking about FileSling, Neptune or AI Server.";
+    "I don't have enough public information to answer that. Try asking about FileSling, Neptune or AI Server.";
   return { delay, reply } as const;
 }

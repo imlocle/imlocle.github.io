@@ -28,7 +28,7 @@ export async function postJson(
   }
   if (!response.ok) {
     throw new RequestError(
-      "The service couldn’t complete the request. Please try again."
+      "The service couldn't complete the request. Please try again."
     );
   }
   const data: unknown = await response.json();

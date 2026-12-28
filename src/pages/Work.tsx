@@ -5,7 +5,7 @@ import { projectsPath } from "@data/projects";
 export default function Work() {
   return (
     <>
-      <PageTitle intro="Find my professional timeline or see the tools I’ve built in my own time.">
+      <PageTitle intro="Find my professional timeline or see the tools I've built in my own time.">
         Work
       </PageTitle>
       <div className="actions">

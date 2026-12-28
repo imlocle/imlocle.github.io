@@ -22,14 +22,14 @@ export default function About() {
           In Vietnam, I spent time talking with people about what they did for a
           living. One conversation I still remember was with a hotel
           receptionist. I contributed to{" "}
-          <cite>It’s a Living: Work and Life in Vietnam Today</cite>, edited by
+          <cite>It's a Living: Work and Life in Vietnam Today</cite>, edited by
           my professor and mentor Gerard Sasges.
         </p>
         <p data-reveal="0">
           I taught English with Interac in Tatsuno, Hyogo, Japan, from March
           2014 to April 2015. I also helped students learn data visualization at
           UC Irvine Extension and trained in Python, JavaScript, and Ruby at
-          Coding Dojo. I’m fluent in Vietnamese and speak conversational
+          Coding Dojo. I'm fluent in Vietnamese and speak conversational
           Japanese. I still like the moment when a complicated idea finally
           makes sense to someone else.
         </p>
@@ -64,7 +64,7 @@ export default function About() {
                 href={publisher}
                 attribution="about_related_reading"
               >
-                It’s a Living at NUS Press <Arrow external />
+                It's a Living at NUS Press <Arrow external />
               </ExternalLink>
             </li>
             <li>
@@ -73,7 +73,7 @@ export default function About() {
                 attribution={false}
                 href="https://thi.ucsc.edu/wp-content/uploads/2018/01/2011-12-IHR-Annual-Report-pages.pdf#page=15"
               >
-                UC Santa Cruz’s ROUTES report <Arrow external />
+                UC Santa Cruz's ROUTES report <Arrow external />
               </ExternalLink>
             </li>
             <li>

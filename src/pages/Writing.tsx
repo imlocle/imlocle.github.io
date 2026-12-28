@@ -2,7 +2,7 @@ import ExternalLink from "@components/page/ExternalLink";
 import { PageTitle } from "@components/page/Portfolio";
 import mediumPosts from "@data/medium-posts.json";
 
-const lead = ["Can AI Fix the Education System?", "What Interviews Don’t Test"];
+const lead = ["Can AI Fix the Education System?", "What Interviews Don't Test"];
 const featured = lead.flatMap(prefix =>
   mediumPosts.filter(post => post.title.startsWith(prefix))
 );

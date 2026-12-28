@@ -5,7 +5,7 @@ import { projectsPath } from "@data/projects";
 export default function NotFound() {
   return (
     <>
-      <PageTitle intro="I couldn’t find that page. These links can help you get back on track.">
+      <PageTitle intro="I couldn't find that page. These links can help you get back on track.">
         Page not found
       </PageTitle>
       <div className="actions">

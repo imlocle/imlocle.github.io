@@ -16,7 +16,7 @@ export const canonicalPages = [
     title: "Loc Le",
     schemaType: "ProfilePage",
     description:
-      "I’m Loc Le, a software engineer and co-founder and CTO of Aethra Systems. I build backend systems, data tools, and apps in my own time.",
+      "I'm Loc Le, a software engineer and co-founder and CTO of Aethra Systems. I build backend systems, data tools, and apps in my own time.",
   },
   {
     path: experiencePath,
@@ -28,7 +28,7 @@ export const canonicalPages = [
     path: projectsPath,
     title: "Personal Projects",
     description:
-      "Tools I’ve built in my own time, including AI Server, Alfred, FileSling, and MacCleaner.",
+      "Tools I've built in my own time, including AI Server, Alfred, FileSling, and MacCleaner.",
   },
   {
     path: "/writing/",
@@ -70,7 +70,7 @@ export const workDirectory = {
 export const notFound = {
   path: "/404.html",
   title: "Page not found",
-  description: "Find your way back to Loc Le’s website.",
+  description: "Find your way back to Loc Le's website.",
 };
 
 const legacyStoryIds = [

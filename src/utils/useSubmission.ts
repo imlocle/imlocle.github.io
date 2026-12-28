@@ -49,7 +49,7 @@ export function useSubmission(
             error instanceof RequestError
               ? error.message
               : (unavailableMessage ??
-                "The service returned an unreadable reply or couldn’t be reached. Please try again."),
+                "The service returned an unreadable reply or couldn't be reached. Please try again."),
         });
       }
     } finally {

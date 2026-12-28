@@ -61,7 +61,7 @@ export default function AlfredChat({
           callback: value => {
             if (!active || sending.current) return;
             if (!/^[!-~]{1,2048}$/.test(value)) {
-              invalidate("Verification didn’t complete.");
+              invalidate("Verification didn't complete.");
               return;
             }
             token.current = value;
@@ -76,7 +76,7 @@ export default function AlfredChat({
         });
         widget.current = { api, id };
       })
-      .catch(() => invalidate("Verification couldn’t load."));
+      .catch(() => invalidate("Verification couldn't load."));
     function releaseWidget() {
       active = false;
       token.current = null;
@@ -228,7 +228,7 @@ export default function AlfredChat({
       >
         {status.kind === "success" ? (
           <>
-            <strong>Alfred’s reply</strong>
+            <strong>Alfred's reply</strong>
             <br />
             {status.message}
           </>

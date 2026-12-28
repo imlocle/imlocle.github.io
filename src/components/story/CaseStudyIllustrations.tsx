@@ -76,7 +76,7 @@ function ServerWorkflows() {
           label: "Generate a response",
           steps: [
             "A CLI or application sends a bounded prompt to Ollama on Ubuntu. A heavy application job can wait in the client queue first.",
-            "Ollama runs Qwen3 on the laptop’s CPU.",
+            "Ollama runs Qwen3 on the laptop's CPU.",
             "The reply returns to the client, which decides whether to keep it.",
           ],
         },
@@ -153,7 +153,7 @@ function WorkloadQueue() {
         {
           label: "Audio is running",
           steps: [
-            "Transcribing a recording holds the client’s active slot.",
+            "Transcribing a recording holds the client's active slot.",
             "Generating a summary and processing a document wait in order. This example uses fictional jobs.",
           ],
         },
@@ -189,7 +189,7 @@ function AiComparison() {
         <dt>AI Server · self-hosted</dt>
         <dd>
           I own the hardware, patch Ubuntu and maintain the models and
-          forwarding. Capacity tracks the laptop’s CPU and memory. Power,
+          forwarding. Capacity tracks the laptop's CPU and memory. Power,
           upkeep, and downtime are my responsibility. Local inference can keep
           prompts on machines I control, with access and service exposure still
           to manage.
@@ -199,7 +199,7 @@ function AiComparison() {
         <dt>Alfred · managed inference</dt>
         <dd>
           AWS operates the model hardware. The public endpoint sends selected
-          context and the visitor’s question to Bedrock. Scaling depends on
+          context and the visitor's question to Bedrock. Scaling depends on
           regional capacity and service limits. I manage infrastructure
           configuration, application quotas, provider failures, and usage-based
           charges.
