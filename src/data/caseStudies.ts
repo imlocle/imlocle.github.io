@@ -117,6 +117,10 @@ export const caseStudies = {
         title: "What I can verify offline",
         text: "The source and offline tests describe the admission, cache, reservation, and fallback paths. Live token-count compatibility, cloud permissions, billing coverage, and service availability require separate verification. The live demo remains paused. The portfolio and the request scenarios on this page are available independently of Bedrock.",
       },
+      {
+        title: "When the model couldn't count tokens",
+        text: "My original design checked the number of input tokens before allowing a model request. During deployment testing, I discovered that the selected Amazon Nova Lite model didn't support the token-counting operation I needed. I changed the accounting strategy to reserve a conservative cost allowance before each inference attempt. The application also limits request size, generated output and the number of attempts across all visitors. This approach sacrifices some available capacity in exchange for more predictable spending.",
+      },
     ],
   },
   maccleaner: {

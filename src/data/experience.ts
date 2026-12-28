@@ -47,7 +47,7 @@ export const experience: readonly Experience[] = [
     dates: "Nov 2024 to Jan 2026",
     mark: neptune,
     summary:
-      "I led the backend and built an analytics pipeline to understand how people used the app.",
+      "I led backend engineering for an iOS social video app that reached more than 12,000 users and built the AWS analytics pipeline behind its usage reporting.",
     story: "neptune",
   },
   {

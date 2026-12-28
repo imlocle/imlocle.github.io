@@ -5,6 +5,7 @@ import {
   FeaturedProjects,
   Portrait,
 } from "@components/page/Portfolio";
+import { alfredEnabled } from "@config/alfred";
 import { experiencePath } from "@data/experience";
 import { projectsPath } from "@data/projects";
 
@@ -20,9 +21,13 @@ export default function Home() {
             Hi, I'm Loc<span className="period">.</span>
           </h1>
           <p className="lede">
-            I'm a software engineer with 10 years of experience building backend systems, cloud infrastructure and data platforms. I'm currently the co-founder and CTO of Aethra Systems.
-            <br></br><br></br>
-            Outside of work, I build Mac apps, experiment with self-hosted AI and explore racing telemetry.
+            I'm a software engineer with 10 years of experience building backend
+            systems, cloud infrastructure and data platforms. I'm currently the
+            co-founder and CTO of Aethra Systems.
+            <br></br>
+            <br></br>
+            Outside of work, I build Mac apps, experiment with self-hosted AI
+            and explore racing telemetry.
           </p>
           <div className="actions hero-actions">
             <a className="button" href={experiencePath}>
@@ -53,7 +58,7 @@ export default function Home() {
         </div>
         <FeaturedProjects />
       </section>
-      <AlfredCallout />
+      {alfredEnabled ? <AlfredCallout /> : <p></p>}
       <section className="about-callout" data-reveal="0">
         <h2>Before software, I studied history.</h2>
         <p>

@@ -40,6 +40,7 @@ function AlfredDemo() {
       </p>
       {!alfredConfig ? (
         <>
+          <br />
           <p>{alfredEnabled ? UNAVAILABLE : PAUSED}</p>
           <AlfredAlternatives />
         </>
