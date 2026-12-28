@@ -10,11 +10,25 @@ interface Project {
   name: string;
   summary: string;
   category?: string;
-  story?: "filesling" | "alfred" | "code-intelligence";
+  story?:
+    | "ai-server"
+    | "filesling"
+    | "alfred"
+    | "maccleaner"
+    | "code-intelligence";
   sources?: readonly SourceLink[];
 }
 
 export const projects: readonly Project[] = [
+  {
+    id: "ai-server",
+    name: "AI Server",
+    summary:
+      "A 2013 MacBook Pro repurposed into a self-hosted Ubuntu server for local AI inference, transcription, embeddings, and web extraction.",
+    category: "Self-hosted AI infrastructure",
+    story: "ai-server",
+    sources: [{ slug: "ai-server" }],
+  },
   {
     id: "filesling",
     name: "FileSling",
@@ -26,15 +40,20 @@ export const projects: readonly Project[] = [
   {
     id: "alfred",
     name: "Alfred",
-    summary: "Ask a chatbot about the projects on this site.",
-    category: "Portfolio chatbot",
+    summary:
+      "A portfolio assistant built with Amazon Bedrock and AWS serverless infrastructure, with controls for AI usage, reliability, and operating costs.",
+    category: "Applied AI and cloud engineering",
     story: "alfred",
+    sources: [{ slug: "alfred-ai-assistant" }],
   },
   {
     id: "maccleaner",
     name: "MacCleaner",
-    summary: "Review what is taking up disk space before removing anything.",
-    category: "SwiftUI prototype",
+    summary:
+      "A native macOS app for exploring disk usage, reviewing developer caches, and deciding which eligible files to move to Trash.",
+    category: "Native macOS application",
+    story: "maccleaner",
+    sources: [{ slug: "mac-cleaner" }],
   },
   {
     id: "ecfr-analyzer",
@@ -99,6 +118,18 @@ export const projects: readonly Project[] = [
     sources: [{ slug: "personal-inventory-manager" }],
   },
 ];
+
+const featuredProjectIds = ["ai-server", "alfred", "filesling", "maccleaner"];
+
+export const featuredProjects = featuredProjectIds.map(id => {
+  const project = projects.find(item => item.id === id);
+  if (!project) throw new Error("Missing featured project: " + id);
+  return project;
+});
+
+export const remainingProjects = projects.filter(
+  project => !featuredProjectIds.includes(project.id)
+);
 
 export const projectsPath = "/projects/";
 export const projectAnchor = (id: string) => projectsPath + "#" + id;

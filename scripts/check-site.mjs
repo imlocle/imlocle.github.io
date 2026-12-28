@@ -31,8 +31,8 @@ function assertReferral(url, content) {
   assert.equal(url.searchParams.get("utm_content"), content);
 }
 
-test("the static site has exactly twelve canonical pages", async () => {
-  assert.equal(canonicalPages.length, 12);
+test("the static site has exactly fourteen canonical pages", async () => {
+  assert.equal(canonicalPages.length, 14);
   for (const { path } of canonicalPages) {
     const html = await read(path + "index.html");
     assert.equal([...html.matchAll(/<h1\b/g)].length, 1, path);
@@ -42,18 +42,21 @@ test("the static site has exactly twelve canonical pages", async () => {
     assert.ok(html.includes('<meta property="og:image"'));
   }
   const sitemap = await read("/sitemap.xml");
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 12);
-  assert.doesNotMatch(sitemap, /\/work\//);
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 14);
+  assert.deepEqual(
+    [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url),
+    canonicalPages.map(({ path }) => SITE_URL + path)
+  );
   assert.match(await read("/404.html"), /Page not found/);
 });
 
 test("employers and projects are separate, with a return link for each story", async () => {
   assert.equal(experience.length, 7);
-  assert.equal(projects.length, 12);
-  assert.equal(stories.length, 5);
+  assert.equal(projects.length, 13);
+  assert.equal(stories.length, 7);
   assert.equal(
     new Set([...experience, ...projects].map(record => record.id)).size,
-    19
+    20
   );
   const professional = await read("/experience/index.html");
   const personal = await read("/projects/index.html");
@@ -62,7 +65,7 @@ test("employers and projects are separate, with a return link for each story", a
     assert.ok(!personal.includes(`id="${record.id}"`));
   }
   for (const record of projects) {
-    assert.ok(personal.includes(`id="${record.id}"`));
+    assert.equal(personal.split(`id="${record.id}"`).length - 1, 1, record.id);
     assert.ok(!professional.includes(`id="${record.id}"`));
   }
   for (const story of stories) {
@@ -70,7 +73,10 @@ test("employers and projects are separate, with a return link for each story", a
     assert.ok(html.includes(`href="${story.returnPath}"`));
     assert.ok(html.includes('aria-label="Breadcrumb"'));
   }
-  assert.match(personal, /<li id="maccleaner"[^>]*><details/);
+  assert.match(
+    personal,
+    /id="maccleaner"[^>]*><a[^>]*href="\/projects\/maccleaner\/"/
+  );
   for (const suffix of ["client", "backend"]) {
     const repository = outboundUrls(personal).find(
       url =>
@@ -440,4 +446,141 @@ test("the mobile navigation prerenders an icon-only trigger and a closed drawer"
   assert.doesNotMatch(drawer[0], /^<dialog\b[^>]*\sopen(?=[\s=>])/);
   assert.match(drawer[0], /aria-label="Close navigation menu"/);
   assert.match(drawer[0], /href="\/projects\/"/);
+});
+
+const caseStudyRoutes = [
+  {
+    id: "ai-server",
+    slug: "ai-server",
+    scenarios: { "server-workflows": 4, "workload-queue": 2 },
+    related: "alfred",
+  },
+  {
+    id: "alfred",
+    slug: "alfred-ai-assistant",
+    scenarios: { "alfred-flow": 3 },
+    related: "ai-server",
+  },
+  {
+    id: "maccleaner",
+    slug: "mac-cleaner",
+    scenarios: { "cleanup-flow": 3 },
+    related: "filesling",
+  },
+];
+
+test("the home and project index feature the same four stories in order", async () => {
+  const paths = ["ai-server", "alfred", "filesling", "maccleaner"].map(
+    id => `/projects/${id}/`
+  );
+  for (const page of ["/index.html", "/projects/index.html"]) {
+    const html = await read(page);
+    const links = [...html.matchAll(/<a class="project-tile" href="([^"]+)"/g)];
+    assert.deepEqual(
+      links.map(([, href]) => href),
+      paths
+    );
+  }
+  const fileSling = await read("/projects/filesling/index.html");
+  assert.match(fileSling, /Retry the failed item/);
+  assert.ok(
+    outboundUrls(fileSling).some(url => url.pathname === "/imlocle/filesling")
+  );
+  assert.equal(
+    legacyPaths["/work/case-study/filesling/"],
+    "/projects/filesling/"
+  );
+  assert.equal(legacyPaths["/work/technical/alfred/"], "/projects/alfred/");
+});
+
+test("case studies prerender their walkthroughs, source attribution and social cards", async () => {
+  const index = await read("/projects/index.html");
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const { id, slug, scenarios, related } of caseStudyRoutes) {
+    const path = `/projects/${id}/`;
+    const html = await read(path + "index.html");
+    const story = stories.find(story => story.id === id);
+    assert.ok(html.includes(`>${story.title}</h1>`), id);
+    for (const section of story.sections) {
+      assert.ok(html.includes(`>${section.title}</h2>`), section.title);
+    }
+    titles.add(html.match(/<title>([^<]+)<\/title>/)[1]);
+    descriptions.add(
+      html.match(/<meta name="description" content="([^"]+)">/)[1]
+    );
+    assert.match(html, /<meta property="og:type" content="article">/);
+    assert.ok(
+      html.includes(
+        `<meta property="og:image" content="${SITE_URL + path}social-preview.png">`
+      )
+    );
+    const image = await readFile(
+      new URL("../dist" + path + "social-preview.png", import.meta.url)
+    );
+    assert.equal(image.toString("ascii", 12, 16), "IHDR");
+    assert.equal(image.readUInt32BE(16), 1200);
+    assert.equal(image.readUInt32BE(20), 630);
+    assert.ok(image.length < 200_000);
+    assert.ok(html.includes(`href="/projects/${related}/"`));
+    for (const [page, attribution] of [
+      [index, "projects_sources"],
+      [html, "project_story_sources"],
+    ]) {
+      const link = outboundUrls(page).find(
+        url =>
+          url.origin === "https://github.com" &&
+          url.pathname === `/imlocle/${slug}` &&
+          !url.hash
+      );
+      assert.ok(link, id);
+      assertReferral(link, attribution);
+    }
+    for (const [name, count] of Object.entries(scenarios)) {
+      const group = [
+        ...html.matchAll(
+          new RegExp(
+            `<label><input[^>]*type="radio"[^>]*name="${name}"[^>]*><span>[^<]+</span></label>`,
+            "g"
+          )
+        ),
+      ];
+      assert.equal(group.length, count, name);
+      assert.equal(
+        group.filter(([control]) => control.includes('checked=""')).length,
+        1
+      );
+      for (let choice = 1; choice <= count; choice++) {
+        const descriptionId = `${name}-steps-${choice}`;
+        assert.ok(html.includes(`aria-describedby="${descriptionId}"`));
+        assert.ok(html.includes(`id="${descriptionId}"><h3>`));
+      }
+    }
+    assert.doesNotMatch(
+      html.split("<main")[1].split("</main>")[0],
+      /<form\b|name="(?:prompt|message|audio|url)"/i
+    );
+  }
+  assert.equal(titles.size, 3);
+  assert.equal(descriptions.size, 3);
+});
+
+test("case study markup and vectors exclude sensitive identifiers and external embeds", async () => {
+  const sensitive =
+    /(?:\b(?:10|127)\.\d+\.\d+\.\d+|\b192\.168\.\d+\.\d+|\b172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+|\/(?:Users|home)\/[^\s<"]+|arn:aws[^\s<"]*:\d{12}:|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bBearer [A-Za-z0-9_.-]{12,}|\b[A-Z_]*(?:SECRET|API_KEY|TOKEN)\s*=|-----BEGIN [A-Z ]*PRIVATE KEY-----)/i;
+  const pages = caseStudyRoutes.map(({ id }) => `/projects/${id}/index.html`);
+  const assets = [
+    "/projects/marks/ai-server.svg",
+    "/projects/ai-server/hardware.svg",
+    "/projects/maccleaner/application-preview.svg",
+  ];
+  for (const path of [...pages, ...assets]) {
+    const content = await read(path);
+    assert.doesNotMatch(content, sensitive, path);
+    assert.doesNotMatch(
+      content,
+      /<(?:iframe|object|embed)\b|(?:src|xlink:href)="https?:\/\//i,
+      path
+    );
+  }
 });

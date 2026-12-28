@@ -5,7 +5,7 @@ import {
   PageTitle,
   SourceLinks,
 } from "@components/page/Portfolio";
-import { projectAnchor, projectMark, projects } from "@data/projects";
+import { projectAnchor, projectMark, remainingProjects } from "@data/projects";
 import { storyPath } from "@data/stories";
 import { GITHUB_LINK } from "@utils/constants";
 
@@ -28,13 +28,13 @@ export default function Projects() {
         </ExternalLink>
       </div>
       <section>
-        <h2 className="sr-only">Desktop tools and Alfred</h2>
+        <h2 className="sr-only">Featured personal projects</h2>
         <FeaturedProjects listing />
       </section>
       <section className="more-projects">
         <h2 data-reveal="0">More things I’ve built</h2>
         <ul className="project-rows">
-          {projects.slice(3).map((project, index) => (
+          {remainingProjects.map((project, index) => (
             <li
               key={project.id}
               id={project.id}

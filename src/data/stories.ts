@@ -1,3 +1,4 @@
+import { caseStudies, type StoryContent } from "@data/caseStudies";
 import { companyCoverage } from "@data/companyCoverage";
 import { experience, experienceAnchor, experiencePath } from "@data/experience";
 import {
@@ -8,6 +9,7 @@ import {
 } from "@data/projects";
 
 const storyContent = {
+  ...caseStudies,
   envia: {
     title: "How do you invite someone to a shared family calendar?",
     intro:
@@ -69,25 +71,6 @@ const storyContent = {
       },
     ],
   },
-  alfred: {
-    title: "Can a chatbot help you explore this site?",
-    intro:
-      "I built Alfred so visitors could ask about a project in their own words.",
-    sections: [
-      {
-        title: "Behind the reply",
-        text: "I wrote the backend in Python for AWS Lambda, with Amazon Bedrock Nova for answers, DynamoDB for caching and daily limits, and Terraform for infrastructure. The demo requires a configured API. The project stories are always available to read.",
-      },
-      {
-        title: "A budget for questions",
-        text: "The demo limits questions per visitor and caps model attempts across all visitors. It can reuse answers to a small set of public questions. The site stays readable when the demo is paused or reaches a limit.",
-      },
-      {
-        title: "What I trust it with",
-        text: "Alfred can help you find something to read. Its answers can be wrong. I use the project pages as the reference for my work.",
-      },
-    ],
-  },
   "code-intelligence": {
     title: "Which files help answer a question about this codebase?",
     intro:
@@ -107,12 +90,9 @@ const storyContent = {
       },
     ],
   },
-} satisfies Record<
-  string,
-  { title: string; intro: string; sections: { title: string; text: string }[] }
->;
+} satisfies Record<string, StoryContent>;
 
-export const stories = [
+const storyRecords = [
   ...experience.flatMap(role =>
     role.story
       ? [
@@ -153,7 +133,27 @@ export const stories = [
   ),
 ];
 
-export type Story = (typeof stories)[number];
+export type Story = Omit<(typeof storyRecords)[number], keyof StoryContent> &
+  StoryContent;
+
+export const stories: readonly Story[] = storyRecords;
+
+type StoryId = Story["id"];
+
+const relatedByProject: Partial<Record<StoryId, readonly StoryId[]>> = {
+  "ai-server": ["alfred", "code-intelligence"],
+  alfred: ["ai-server", "filesling"],
+  maccleaner: ["filesling"],
+};
+
+export function relatedStories(story: Story) {
+  const relatedIds = relatedByProject[story.id];
+  return relatedIds
+    ? relatedIds.flatMap(id => stories.filter(item => item.id === id))
+    : stories.filter(
+        item => item.parentPath === story.parentPath && item.id !== story.id
+      );
+}
 
 export function storyPath(id: Story["id"]) {
   const story = stories.find(item => item.id === id);

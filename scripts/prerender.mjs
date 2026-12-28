@@ -69,14 +69,14 @@ function metadata(page, indexable) {
           `<link rel="canonical" href="${url}">`,
           `<meta property="og:url" content="${url}">`,
         ]),
-    '<meta property="og:type" content="website">',
+    `<meta property="og:type" content="${page.schemaType === "Article" ? "article" : "website"}">`,
     `<meta property="og:site_name" content="${SITE_NAME}">`,
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${description}">`,
-    `<meta property="og:image" content="${socialImage}">`,
+    `<meta property="og:image" content="${page.social ? escapeHtml(SITE_URL + page.social.image) : socialImage}">`,
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
-    '<meta property="og:image:alt" content="Loc Le wordmark">',
+    `<meta property="og:image:alt" content="${escapeHtml(page.social?.alt ?? "Loc Le wordmark")}">`,
     '<meta name="twitter:card" content="summary_large_image">',
     ...(indexable
       ? [

@@ -28,7 +28,7 @@ export const canonicalPages = [
     path: projectsPath,
     title: "Personal Projects",
     description:
-      "Tools I’ve built in my own time, including FileSling, Alfred, and racing telemetry experiments.",
+      "Tools I’ve built in my own time, including AI Server, Alfred, FileSling, and MacCleaner.",
   },
   {
     path: "/writing/",
@@ -56,7 +56,8 @@ export const canonicalPages = [
     path: storyPath(story.id),
     title: story.title + " | " + story.name,
     schemaType: "Article",
-    description: story.intro,
+    description: story.description ?? story.intro,
+    social: story.social,
   })),
 ];
 
@@ -72,11 +73,15 @@ export const notFound = {
   description: "Find your way back to Loc Le’s website.",
 };
 
+const legacyStoryIds = [
+  "envia",
+  "neptune",
+  "filesling",
+  "alfred",
+  "code-intelligence",
+] as const;
 const oldStoryLinks = Object.fromEntries(
-  stories.map(story => [
-    "/work/case-study/" + story.id + "/",
-    storyPath(story.id),
-  ])
+  legacyStoryIds.map(id => ["/work/case-study/" + id + "/", storyPath(id)])
 );
 const oldAlfredPath = "/work/technical/alfred/";
 export const legacyPaths: Record<string, string> = {

@@ -2,7 +2,8 @@ import { lazy, Suspense, useState } from "react";
 
 import CompanyCoverage from "@components/page/CompanyCoverage";
 import { Arrow, SourceLinks } from "@components/page/Portfolio";
-import { type Story, stories, storyPath } from "@data/stories";
+import CaseStudyIllustration from "@components/story/CaseStudyIllustrations";
+import { relatedStories, type Story, storyPath } from "@data/stories";
 import AlfredAlternatives from "@components/feature/AlfredAlternatives";
 import { alfredConfig, alfredEnabled } from "@config/alfred";
 import { PAUSED, UNAVAILABLE } from "@utils/alfredApi";
@@ -62,9 +63,7 @@ function AlfredDemo() {
 }
 
 export default function StoryPage({ story }: { story: Story }) {
-  const related = stories.filter(
-    item => item.parentPath === story.parentPath && item.id !== story.id
-  );
+  const related = relatedStories(story);
   return (
     <article className="story">
       <nav aria-label="Breadcrumb" className="breadcrumb">
@@ -99,6 +98,9 @@ export default function StoryPage({ story }: { story: Story }) {
         >
           <h2>{section.title}</h2>
           <p>{section.text}</p>
+          {section.illustration && (
+            <CaseStudyIllustration name={section.illustration} />
+          )}
         </section>
       ))}
       {story.id === "alfred" && <AlfredDemo />}

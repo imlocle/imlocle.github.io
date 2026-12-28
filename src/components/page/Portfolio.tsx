@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import ExternalLink from "@components/page/ExternalLink";
 import { experience, experienceAnchor } from "@data/experience";
 import {
+  featuredProjects,
   type Project,
   projectAnchor,
   projectMark,
-  projects,
   sourceUrl,
 } from "@data/projects";
 import { stories, storyPath } from "@data/stories";
@@ -133,7 +133,7 @@ export function ExperienceRows({ preview = false }: { preview?: boolean }) {
 export function FeaturedProjects({ listing = false }: { listing?: boolean }) {
   return (
     <ul className="project-tiles">
-      {projects.slice(0, 3).map((project, index) => {
+      {featuredProjects.map((project, index) => {
         const artwork = (
           <span className="tile-top">
             <img
@@ -154,31 +154,26 @@ export function FeaturedProjects({ listing = false }: { listing?: boolean }) {
             data-reveal={index}
             tabIndex={listing ? -1 : undefined}
           >
-            {listing && project.id === "maccleaner" ? (
-              <details className="project-tile">
-                <summary>
-                  {artwork}
-                  <span className="tile-name">{project.name}</span>
-                  <span className="tile-summary">{project.summary}</span>
-                </summary>
-                <p className="tile-detail">
-                  I built this SwiftUI prototype to inspect disk usage and
-                  decide what to keep before cleaning up my Mac.
-                </p>
-              </details>
-            ) : (
-              <a
-                className="project-tile"
-                href={
-                  project.story
-                    ? storyPath(project.story)
-                    : projectAnchor(project.id)
-                }
-              >
-                {artwork}
-                <h3>{project.name}</h3>
-                <p>{project.summary}</p>
-              </a>
+            <a
+              className="project-tile"
+              href={
+                project.story
+                  ? storyPath(project.story)
+                  : projectAnchor(project.id)
+              }
+            >
+              {artwork}
+              <h3>{project.name}</h3>
+              <p>{project.summary}</p>
+            </a>
+            {listing && project.sources && (
+              <div className="tile-sources">
+                <SourceLinks
+                  sources={project.sources}
+                  name={project.name}
+                  attribution="projects_sources"
+                />
+              </div>
             )}
           </li>
         );

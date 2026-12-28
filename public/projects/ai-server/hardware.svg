@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title desc">
+  <title id="title">Repurposed laptop hardware</title>
+  <desc id="desc">An illustrated laptop with callouts for a four-core CPU with eight logical processors, 16 GB of memory, a 500 GB-class SSD, and Ubuntu Server.</desc>
+  <rect width="960" height="560" rx="24" fill="#f5f7ff"/>
+  <path d="M45 460h870M45 483h870" fill="none" stroke="#dce1f0" stroke-width="2"/>
+  <g fill="none" stroke="#3443cf" stroke-width="2.5">
+    <path d="M575 157h72v-49h36M593 240h90M550 326h97v47h36"/>
+    <circle cx="575" cy="157" r="5" fill="#ffcb46"/><circle cx="593" cy="240" r="5" fill="#ffcb46"/><circle cx="550" cy="326" r="5" fill="#ffcb46"/>
+  </g>
+  <rect x="103" y="91" width="451" height="292" rx="19" fill="#1c2542"/>
+  <rect x="118" y="108" width="421" height="254" rx="8" fill="#e3e9ff"/>
+  <circle cx="328" cy="99" r="2.5" fill="#dce1f0"/>
+  <path d="M104 375h450l50 28c7 4 5 15-5 16H61c-10-1-12-12-5-16z" fill="#515c75" stroke="#1c2542" stroke-width="3"/>
+  <path d="M150 383h357l24 12H127z" fill="#1c2542"/>
+  <path d="M284 403h90l7 8H278z" fill="#e3e9ff"/>
+  <g transform="translate(274 155)">
+    <rect width="108" height="92" rx="12" fill="#f5f7ff" stroke="#3443cf" stroke-width="3"/>
+    <path d="M-10 20h10m-10 26h10m-10 26h10m108-52h10m-10 26h10m-10 26h10" stroke="#3443cf" stroke-width="3"/>
+    <path d="M22 17h24v24H22zm40 0h24v24H62zM22 51h24v24H22zm40 0h24v24H62z" fill="#3443cf"/>
+    <circle cx="74" cy="63" r="5" fill="#ffcb46"/>
+  </g>
+  <g fill="#1c2542" font-family="system-ui,sans-serif">
+    <text x="328" y="284" text-anchor="middle" font-size="26" font-weight="700">Ubuntu Server</text>
+    <text x="328" y="314" text-anchor="middle" font-size="19">CPU inference</text>
+  </g>
+  <g fill="#fff" stroke="#dce1f0" stroke-width="2">
+    <rect x="683" y="68" width="230" height="80" rx="9"/>
+    <rect x="683" y="200" width="230" height="80" rx="9"/>
+    <rect x="683" y="332" width="230" height="80" rx="9"/>
+  </g>
+  <g fill="#1c2542" font-family="system-ui,sans-serif">
+    <g font-size="23" font-weight="700">
+      <text x="700" y="102">4 CPU cores</text><text x="700" y="234">16 GB memory</text><text x="700" y="366">SSD storage</text>
+    </g>
+    <g fill="#515c75" font-size="17">
+      <text x="700" y="128">8 logical processors</text><text x="700" y="260">DDR3</text><text x="700" y="392">500 GB class</text>
+    </g>
+    <text x="51" y="521" fill="#3443cf" font-size="19" font-weight="650">15-inch Retina MacBook Pro · Late 2013</text>
+  </g>
+</svg>
