@@ -20,7 +20,7 @@ The [Alfred story and demo](https://imlocle.com/projects/alfred/#ask-alfred) def
 
 Run **Deploy to GitHub Pages** from `main` to pick up approved setting changes. The workflow also runs on pushes to `main`. To pause the demo, disable the backend first, set `VITE_ALFRED_ENABLED=false`, and run the workflow again. Use `npm run test:alfred` after a disabled build and after an isolated enabled build with synthetic configuration.
 
-Writing reads the last saved Medium feed in `src/data/medium-posts.json`. The local site build does not refresh the feed.
+Writing reads the last saved Medium feed in `src/data/medium-posts.json`. Run `make update-medium` to refresh that file, then run `make check` to rebuild and verify the Writing page. Publishing the refreshed snapshot uses the normal release workflow.
 
 ### Local Alfred demo
 

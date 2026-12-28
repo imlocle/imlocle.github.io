@@ -1,8 +1,9 @@
-.PHONY: help install run dev format format-check lint test check build preview clean release
+.PHONY: help install run dev format format-check lint test check build preview clean release update-medium
 
 export V
 
 NPM ?= npm
+NODE ?= node
 PYTHON ?= python3
 PORT ?= 4173
 
@@ -21,6 +22,7 @@ help:
 	@echo "  make check           Run lint, formatting, and site tests"
 	@echo ""
 	@echo "Build and release"
+	@echo "  make update-medium   Refresh the saved Medium posts"
 	@echo "  make build           Generate the production site"
 	@echo "  make preview         Build and serve the static site on localhost"
 	@echo "  make preview PORT=8080"
@@ -48,6 +50,9 @@ test: build
 	$(NPM) run test:site
 
 check: lint format-check test
+
+update-medium:
+	$(NODE) scripts/fetchMediumPosts.mjs --strict
 
 build:
 	$(NPM) run build

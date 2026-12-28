@@ -4,7 +4,7 @@ import mediumPosts from "@data/medium-posts.json";
 
 const lead = ["Can AI Fix the Education System?", "What Interviews Don't Test"];
 const featured = lead.flatMap(prefix =>
-  mediumPosts.filter(post => post.title.startsWith(prefix))
+  mediumPosts.filter(post => post.title.replaceAll("’", "'").startsWith(prefix))
 );
 const remaining = mediumPosts.filter(post => !featured.includes(post));
 const dateFormat = new Intl.DateTimeFormat("en-US", {
@@ -57,7 +57,7 @@ function ArticleGrid({
           const date = new Date(post.pubDate);
           const imageId =
             /^https:\/\/cdn-images-1\.medium\.com\/max\/1024\/1\*([\w-]+)\.png$/.exec(
-              post.image
+              post.image ?? ""
             )?.[1];
           return (
             <li key={post.link} data-reveal={Math.min(index, 3)}>

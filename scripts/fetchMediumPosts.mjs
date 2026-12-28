@@ -3,6 +3,7 @@ import path from "node:path";
 import { XMLParser } from "fast-xml-parser";
 
 const MEDIUM_RSS = "https://medium.com/feed/@imlocle";
+const strict = process.argv.includes("--strict");
 const OUT_PATH = path.resolve("src/data/medium-posts.json");
 
 function extractSubtitle(content) {
@@ -60,7 +61,7 @@ function extractCategories(item) {
 }
 
 async function run() {
-  const res = await fetch(MEDIUM_RSS);
+  const res = await fetch(MEDIUM_RSS, { signal: AbortSignal.timeout(15_000) });
   if (!res.ok) throw new Error(`Failed RSS fetch: ${res.status}`);
 
   const xml = await res.text();
@@ -70,7 +71,9 @@ async function run() {
   });
   const data = parser.parse(xml);
 
-  const items = data?.rss?.channel?.item ?? [];
+  const item = data?.rss?.channel?.item;
+  const items = Array.isArray(item) ? item : item ? [item] : [];
+  if (!items.length) throw new Error("Medium RSS contains no posts");
   const posts = items.slice(0, 12).map((item) => {
     const content = item["content:encoded"] || item.description || "";
     const subtitle = extractSubtitle(content);
@@ -97,16 +100,14 @@ async function run() {
 }
 
 run().catch((e) => {
-  // Fail-soft: if the file already exists, just warn and continue
-  // This allows builds to succeed when Medium RSS is unavailable
-  if (fs.existsSync(OUT_PATH)) {
+  // Scheduled refreshes can keep the existing snapshot after a feed failure.
+  if (!strict && fs.existsSync(OUT_PATH)) {
     console.warn(`⚠ Failed to fetch Medium posts: ${e.message}`);
     console.warn(`⚠ Using last committed posts from ${OUT_PATH}`);
     process.exit(0);
   }
 
-  // If file doesn't exist yet, this is a genuine error
   console.error(`✗ Failed to fetch Medium posts: ${e.message}`);
-  console.error(`✗ No fallback ${OUT_PATH} available`);
+  if (!strict) console.error(`✗ No fallback ${OUT_PATH} available`);
   process.exit(1);
 });

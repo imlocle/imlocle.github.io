@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
 import {
   alfredEndpoint,
@@ -133,7 +135,7 @@ test("Alfred URLs use the local API Gateway route once", () => {
   );
 });
 
-test("Writing prerenders all seven original posts and serves their artwork locally", async () => {
+test("Writing prerenders every saved post and serves available artwork locally", async () => {
   const posts = JSON.parse(
     await readFile(new URL("../src/data/medium-posts.json", import.meta.url))
   );
@@ -143,7 +145,11 @@ test("Writing prerenders all seven original posts and serves their artwork local
       /class="article-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g
     ),
   ];
-  assert.equal(cards.length, 7);
+  assert.ok(posts.length > 0, "the saved feed must contain posts");
+  assert.equal(cards.length, posts.length);
+  const artwork = new Set(
+    await readdir(new URL("../dist/writing/", import.meta.url))
+  );
   for (const post of posts) {
     const original = new URL(post.link);
     const matching = cards.filter(([, href]) => {
@@ -167,18 +173,24 @@ test("Writing prerenders all seven original posts and serves their artwork local
     assert.ok(
       card.includes(`dateTime="${new Date(post.pubDate).toISOString()}"`)
     );
-    const imageId = post.image
-      .split("*")
-      .at(-1)
-      .replace(/\.png$/, "");
-    assert.ok(card.includes(`src="/writing/${imageId}.webp"`));
-    assert.match(card, /width="960" height="540"/);
-    const file = await readFile(
-      new URL(`../dist/writing/${imageId}.webp`, import.meta.url)
-    );
-    assert.equal(file.toString("ascii", 8, 12), "WEBP");
+    const imageId =
+      /^https:\/\/cdn-images-1\.medium\.com\/max\/1024\/1\*([\w-]+)\.png$/.exec(
+        post.image ?? ""
+      )?.[1];
+    const filename = imageId && `${imageId}.webp`;
+    if (filename && artwork.has(filename)) {
+      assert.ok(card.includes(`src="/writing/${filename}"`));
+      assert.match(card, /width="960" height="540"/);
+      assert.match(card, /loading="(?:lazy|eager)"/);
+      const file = await readFile(
+        new URL(`../dist/writing/${filename}`, import.meta.url)
+      );
+      assert.equal(file.toString("ascii", 8, 12), "WEBP");
+    } else {
+      assert.doesNotMatch(card, /<img\b/);
+    }
   }
-  assert.equal([...html.matchAll(/loading="lazy"/g)].length, 6);
+  assert.ok([...html.matchAll(/loading="eager"/g)].length <= 1);
   assert.doesNotMatch(html, /cdn-images-1\.medium\.com/);
   const medium = outboundUrls(html).find(
     url => url.origin === "https://medium.com" && url.pathname === "/@imlocle"
@@ -493,77 +505,88 @@ test("the home and project index feature the same four stories in order", async 
   assert.equal(legacyPaths["/work/technical/alfred/"], "/projects/alfred/");
 });
 
-// test("case studies prerender their walkthroughs, source attribution and social cards", async () => {
-//   const index = await read("/projects/index.html");
-//   const titles = new Set();
-//   const descriptions = new Set();
-//   for (const { id, slug, scenarios, related } of caseStudyRoutes) {
-//     const path = `/projects/${id}/`;
-//     const html = await read(path + "index.html");
-//     const story = stories.find(story => story.id === id);
-//     assert.ok(html.includes(`>${story.title}</h1>`), id);
-//     for (const section of story.sections) {
-//       assert.ok(html.includes(`>${section.title}</h2>`), section.title);
-//     }
-//     titles.add(html.match(/<title>([^<]+)<\/title>/)[1]);
-//     descriptions.add(
-//       html.match(/<meta name="description" content="([^"]+)">/)[1]
-//     );
-//     assert.match(html, /<meta property="og:type" content="article">/);
-//     assert.ok(
-//       html.includes(
-//         `<meta property="og:image" content="${SITE_URL + path}social-preview.png">`
-//       )
-//     );
-//     const image = await readFile(
-//       new URL("../dist" + path + "social-preview.png", import.meta.url)
-//     );
-//     assert.equal(image.toString("ascii", 12, 16), "IHDR");
-//     assert.equal(image.readUInt32BE(16), 1200);
-//     assert.equal(image.readUInt32BE(20), 630);
-//     assert.ok(image.length < 200_000);
-//     assert.ok(html.includes(`href="/projects/${related}/"`));
-//     for (const [page, attribution] of [
-//       [index, "projects_sources"],
-//       [html, "project_story_sources"],
-//     ]) {
-//       const link = outboundUrls(page).find(
-//         url =>
-//           url.origin === "https://github.com" &&
-//           url.pathname === `/imlocle/${slug}` &&
-//           !url.hash
-//       );
-//       assert.ok(link, id);
-//       assertReferral(link, attribution);
-//     }
-//     for (const [name, count] of Object.entries(scenarios)) {
-//       const group = [
-//         ...html.matchAll(
-//           new RegExp(
-//             `<label><input[^>]*type="radio"[^>]*name="${name}"[^>]*><span>[^<]+</span></label>`,
-//             "g"
-//           )
-//         ),
-//       ];
-//       assert.equal(group.length, count, name);
-//       assert.equal(
-//         group.filter(([control]) => control.includes('checked=""')).length,
-//         1
-//       );
-//       for (let choice = 1; choice <= count; choice++) {
-//         const descriptionId = `${name}-steps-${choice}`;
-//         assert.ok(html.includes(`aria-describedby="${descriptionId}"`));
-//         assert.ok(html.includes(`id="${descriptionId}"><h3>`));
-//       }
-//     }
-//     assert.doesNotMatch(
-//       html.split("<main")[1].split("</main>")[0],
-//       /<form\b|name="(?:prompt|message|audio|url)"/i
-//     );
-//   }
-//   assert.equal(titles.size, 4);
-//   assert.equal(descriptions.size, 4);
-// });
+test("case studies prerender their walkthroughs, source attribution and social cards", async () => {
+  const index = await read("/projects/index.html");
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const { id, slug, scenarios, related } of caseStudyRoutes) {
+    const path = `/projects/${id}/`;
+    const html = await read(path + "index.html");
+    const story = stories.find(story => story.id === id);
+    assert.ok(story, id);
+    assert.ok(
+      html.includes(
+        renderToStaticMarkup(createElement("h1", null, story.title))
+      ),
+      id
+    );
+    for (const section of story.sections) {
+      assert.ok(
+        html.includes(
+          renderToStaticMarkup(createElement("h2", null, section.title))
+        ),
+        section.title
+      );
+    }
+    titles.add(html.match(/<title>([^<]+)<\/title>/)[1]);
+    descriptions.add(
+      html.match(/<meta name="description" content="([^"]+)">/)[1]
+    );
+    assert.match(html, /<meta property="og:type" content="article">/);
+    assert.ok(
+      html.includes(
+        `<meta property="og:image" content="${SITE_URL + path}social-preview.png">`
+      )
+    );
+    const image = await readFile(
+      new URL("../dist" + path + "social-preview.png", import.meta.url)
+    );
+    assert.equal(image.toString("ascii", 12, 16), "IHDR");
+    assert.equal(image.readUInt32BE(16), 1200);
+    assert.equal(image.readUInt32BE(20), 630);
+    assert.ok(image.length < 200_000);
+    assert.ok(html.includes(`href="/projects/${related}/"`));
+    for (const [page, attribution] of [
+      [index, "projects_sources"],
+      [html, "project_story_sources"],
+    ]) {
+      const link = outboundUrls(page).find(
+        url =>
+          url.origin === "https://github.com" &&
+          url.pathname === `/imlocle/${slug}` &&
+          !url.hash
+      );
+      assert.ok(link, id);
+      assertReferral(link, attribution);
+    }
+    for (const [name, count] of Object.entries(scenarios)) {
+      const group = [
+        ...html.matchAll(
+          new RegExp(
+            `<label><input[^>]*type="radio"[^>]*name="${name}"[^>]*><span>[^<]+</span></label>`,
+            "g"
+          )
+        ),
+      ];
+      assert.equal(group.length, count, name);
+      assert.equal(
+        group.filter(([control]) => control.includes('checked=""')).length,
+        1
+      );
+      for (let choice = 1; choice <= count; choice++) {
+        const descriptionId = `${name}-steps-${choice}`;
+        assert.ok(html.includes(`aria-describedby="${descriptionId}"`));
+        assert.ok(html.includes(`id="${descriptionId}"><h3>`));
+      }
+    }
+    assert.doesNotMatch(
+      html.split("<main")[1].split("</main>")[0],
+      /<form\b|name="(?:prompt|message|audio|url)"/i
+    );
+  }
+  assert.equal(titles.size, caseStudyRoutes.length);
+  assert.equal(descriptions.size, caseStudyRoutes.length);
+});
 
 test("case study markup and vectors exclude sensitive identifiers and external embeds", async () => {
   const sensitive =
