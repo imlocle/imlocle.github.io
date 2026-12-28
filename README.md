@@ -36,6 +36,8 @@ failure, and timeouts. The optional demo is browser-only and uses no Turnstile
 or API endpoint. Production builds discard the mock.
 
 
+Run `node scripts/check-case-study-browser.mjs` after the disabled build to check the case studies in local Chrome. Set `CHROME_PATH` to a Chrome or Chromium executable and optionally set `CASE_STUDY_SCREENSHOTS` to capture desktop and mobile previews. The check serves only the local build.
+
 ## Contact form
 
 Set `VITE_WEB3FORMS_ACCESS_KEY` as a repository Actions secret for the production build. The Web3Forms access key identifies the form and is included in the browser bundle. Keep any private service credentials out of `VITE_*` values.
