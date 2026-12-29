@@ -22,24 +22,26 @@ export default defineConfig(({ command }) => ({
   base: "/",
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
-      "@assets": path.resolve(__dirname, "./src/assets"),
-      "@components": path.resolve(__dirname, "./src/components"),
-      "@config": path.resolve(__dirname, "./src/config"),
-      "@context": path.resolve(__dirname, "./src/context"),
-      "@data": path.resolve(__dirname, "src/data"),
-      "@models": path.resolve(__dirname, "./src/models"),
-      "@pages": path.resolve(__dirname, "./src/pages"),
-      "@styles": path.resolve(__dirname, "./src/styles"),
-      "@utils": path.resolve(__dirname, "./src/utils"),
+      "@": path.resolve(import.meta.dirname, "./src"),
+      "@assets": path.resolve(import.meta.dirname, "./src/assets"),
+      "@components": path.resolve(import.meta.dirname, "./src/components"),
+      "@config": path.resolve(import.meta.dirname, "./src/config"),
+      "@context": path.resolve(import.meta.dirname, "./src/context"),
+      "@data": path.resolve(import.meta.dirname, "src/data"),
+      "@models": path.resolve(import.meta.dirname, "./src/models"),
+      "@pages": path.resolve(import.meta.dirname, "./src/pages"),
+      "@styles": path.resolve(import.meta.dirname, "./src/styles"),
+      "@utils": path.resolve(import.meta.dirname, "./src/utils"),
     },
   },
   build: {
+    // Preserve the browser versions targeted by the previous build.
+    target: ["chrome107", "edge107", "firefox104", "safari16"],
     outDir: "dist",
     assetsInlineLimit: 0,
     assetsDir: "assets",
     emptyOutDir: true,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         chunkFileNames: "assets/[name]-[hash].js",
         assetFileNames: "assets/[name]-[hash].[ext]",

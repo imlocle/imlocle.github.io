@@ -1,7 +1,7 @@
-import { transformWithEsbuild } from "vite";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
+import { transformWithOxc } from "vite";
 
 import {
   alfredConfig,
@@ -179,10 +179,9 @@ test("production omits local mock code even when built with the local flag", asy
 
 test("the local mock returns deterministic public replies and controlled scenarios", async () => {
   const source = new URL("../src/utils/localAlfred.ts", import.meta.url);
-  const { code } = await transformWithEsbuild(
+  const { code } = await transformWithOxc(
     await readFile(source, "utf8"),
-    source.pathname,
-    { format: "esm" }
+    source.pathname
   );
   const module = await import(
     "data:text/javascript;base64," + Buffer.from(code).toString("base64")
