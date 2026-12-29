@@ -2,6 +2,8 @@
 
 export V
 
+NVM = source $$HOME/.nvm/nvm.sh && nvm use 24
+
 NPM ?= npm
 NODE ?= node
 PYTHON ?= python3
@@ -30,32 +32,32 @@ help:
 	@echo "  make clean           Remove generated site output"
 
 install:
-	$(NPM) ci
+	$(NVM) && $(NPM) ci
 
 run:
-	$(NPM) run dev
+	$(NVM) && $(NPM) run dev
 
 dev: run
 
 format:
-	$(NPM) run format
+	$(NVM) && $(NPM) run format
 
 format-check:
-	$(NPM) run format:check
+	$(NVM) && $(NPM) run format:check
 
 lint:
-	$(NPM) run lint:check
+	$(NVM) && $(NPM) run lint:check
 
 test: build
-	$(NPM) run test:site
+	$(NVM) && $(NPM) run test:site
 
 check: lint format-check test
 
 update-medium:
-	$(NODE) scripts/fetchMediumPosts.mjs --strict
+	$(NVM) && $(NODE) scripts/fetchMediumPosts.mjs --strict
 
 build:
-	$(NPM) run build
+	$(NVM) && $(NPM) run build
 
 preview: build
 	$(PYTHON) -m http.server $(PORT) --bind 127.0.0.1 --directory dist
