@@ -1,25 +1,16 @@
 import ExternalLink from "@components/page/ExternalLink";
 import { PageTitle } from "@components/page/Portfolio";
+import featuredIds from "@data/medium-featured.json";
 import mediumPosts from "@data/medium-posts.json";
 
-const lead = ["Can AI Fix the Education System?", "What Interviews Don't Test"];
-const featured = lead.flatMap(prefix =>
-  mediumPosts.filter(post => post.title.replaceAll("’", "'").startsWith(prefix))
+const featured = featuredIds.flatMap(id =>
+  mediumPosts.filter(post => post.id === id)
 );
 const remaining = mediumPosts.filter(post => !featured.includes(post));
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "long",
   timeZone: "UTC",
 });
-
-// These are locally optimized copies of the corresponding original Medium images.
-const thumbnails = new Set([
-  "E1rMJiHosSksLzzetmPzSA",
-  "OmkxJRN3dtbS2SPyh9excg",
-  "ZA-u0KUYHoEp5FVU-IMs1Q",
-  "f-BMcu34Mo_EJJLaa9awEw",
-  "nD-2W0OYwh7I8XC98tDZgA",
-]);
 
 function ExternalIcon() {
   return (
@@ -55,10 +46,6 @@ function ArticleGrid({
       <ul className="article-grid">
         {posts.map((post, index) => {
           const date = new Date(post.pubDate);
-          const imageId =
-            /^https:\/\/cdn-images-1\.medium\.com\/max\/1024\/1\*([\w-]+)\.png$/.exec(
-              post.image ?? ""
-            )?.[1];
           return (
             <li key={post.link} data-reveal={Math.min(index, 3)}>
               <ExternalLink
@@ -66,10 +53,10 @@ function ArticleGrid({
                 href={post.link}
                 attribution="writing_articles"
               >
-                {imageId && thumbnails.has(imageId) && (
+                {post.cover && (
                   <div className="article-cover">
                     <img
-                      src={`/writing/${imageId}.webp`}
+                      src={`/writing/${post.cover}`}
                       alt=""
                       width={960}
                       height={540}
@@ -115,7 +102,9 @@ export default function Writing() {
       >
         Writing
       </PageTitle>
-      <ArticleGrid posts={featured} label="Featured articles" eager />
+      {featured.length > 0 && (
+        <ArticleGrid posts={featured} label="Featured articles" eager />
+      )}
       <ArticleGrid posts={remaining} label="More articles" />
       <ExternalLink
         className="action"

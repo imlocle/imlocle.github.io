@@ -147,9 +147,17 @@ test("Writing prerenders every saved post and serves available artwork locally",
   ];
   assert.ok(posts.length > 0, "the saved feed must contain posts");
   assert.equal(cards.length, posts.length);
-  const artwork = new Set(
-    await readdir(new URL("../dist/writing/", import.meta.url))
+  const featuredIds = JSON.parse(
+    await readFile(new URL("../src/data/medium-featured.json", import.meta.url))
   );
+  const featured =
+    html.match(
+      /<section[^>]*aria-label="Featured articles"[^>]*>[\s\S]*?<\/section>/
+    )?.[0] ?? "";
+  const featuredArticles = outboundUrls(featured).map(url =>
+    url.pathname.split("-").at(-1)
+  );
+  assert.deepEqual(featuredArticles, featuredIds);
   for (const post of posts) {
     const original = new URL(post.link);
     const matching = cards.filter(([, href]) => {
@@ -170,20 +178,17 @@ test("Writing prerenders every saved post and serves available artwork locally",
       );
     }
     assert.equal(destination.hash, original.hash);
+    assert.equal(post.id, original.pathname.split("-").at(-1));
     assert.ok(
       card.includes(`dateTime="${new Date(post.pubDate).toISOString()}"`)
     );
-    const imageId =
-      /^https:\/\/cdn-images-1\.medium\.com\/max\/1024\/1\*([\w-]+)\.png$/.exec(
-        post.image ?? ""
-      )?.[1];
-    const filename = imageId && `${imageId}.webp`;
-    if (filename && artwork.has(filename)) {
-      assert.ok(card.includes(`src="/writing/${filename}"`));
+    if (post.cover) {
+      assert.match(post.cover, /^[\w-]+\.webp$/);
+      assert.ok(card.includes(`src="/writing/${post.cover}"`));
       assert.match(card, /width="960" height="540"/);
       assert.match(card, /loading="(?:lazy|eager)"/);
       const file = await readFile(
-        new URL(`../dist/writing/${filename}`, import.meta.url)
+        new URL(`../dist/writing/${post.cover}`, import.meta.url)
       );
       assert.equal(file.toString("ascii", 8, 12), "WEBP");
     } else {
@@ -191,7 +196,7 @@ test("Writing prerenders every saved post and serves available artwork locally",
     }
   }
   assert.ok([...html.matchAll(/loading="eager"/g)].length <= 1);
-  assert.doesNotMatch(html, /cdn-images-1\.medium\.com/);
+  assert.doesNotMatch(html, /cdn-images-1\.medium\.com|miro\.medium\.com/);
   const medium = outboundUrls(html).find(
     url => url.origin === "https://medium.com" && url.pathname === "/@imlocle"
   );
