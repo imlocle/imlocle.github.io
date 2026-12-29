@@ -4,7 +4,7 @@ My personal site, with separate pages for professional experience and projects I
 
 ## Development
 
-Use Node 22.12.0 or newer and install the locked dependencies with `npm ci`. Run `npm run dev` for the Vite development server.
+Use Node 22.13 or later on the 22.x line, or Node 24 or newer, and install the locked dependencies with `npm ci`. Run `npm run dev` for the Vite development server.
 
 Run `npm run build` to generate the static site in `dist/`. GitHub Pages serves that directory on the custom domain. The build uses the React pages and shared records to render directory indexes, metadata, a sitemap, and compatibility pages for old links. Open a static server rooted at `dist/` to check direct links and refresh behavior.
 
