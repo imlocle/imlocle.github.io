@@ -54,11 +54,11 @@ test("the static site has exactly fourteen canonical pages", async () => {
 
 test("employers and projects are separate, with a return link for each story", async () => {
   assert.equal(experience.length, 7);
-  assert.equal(projects.length, 13);
+  assert.equal(projects.length, 12);
   assert.equal(stories.length, 7);
   assert.equal(
     new Set([...experience, ...projects].map(record => record.id)).size,
-    20
+    19
   );
   const professional = await read("/experience/index.html");
   const personal = await read("/projects/index.html");
@@ -406,7 +406,8 @@ test("prerendered referral links identify the originating section without changi
   assert.equal(report.search, "");
   assert.equal(report.hash, "#page=15");
   const personal = await read("/projects/index.html");
-  assert.match(personal, /href="\/projects\/#apex"/);
+  assert.match(personal, /id="apex"/);
+  assert.doesNotMatch(personal, /gt7-telemetry/i);
   assert.doesNotMatch(personal, /href="(?:\/|#)[^"]*[?&]utm_/);
 });
 

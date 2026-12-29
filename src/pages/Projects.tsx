@@ -7,7 +7,7 @@ import {
   SourceLinks,
 } from "@components/page/Portfolio";
 import { alfredEnabled } from "@config/alfred";
-import { projectAnchor, projectMark, remainingProjects } from "@data/projects";
+import { projectMark, remainingProjects } from "@data/projects";
 import { storyPath } from "@data/stories";
 import { GITHUB_LINK } from "@utils/constants";
 
@@ -54,14 +54,7 @@ export default function Projects() {
               />
               <h3>{project.name}</h3>
               <div className="project-detail">
-                <p>
-                  {project.summary}{" "}
-                  {project.id === "gt7-telemetry" && (
-                    <a href={projectAnchor("apex")}>
-                      See the related Apex experiment
-                    </a>
-                  )}
-                </p>
+                <p>{project.summary}</p>
                 <div className="actions">
                   {project.story && (
                     <a className="action" href={storyPath(project.story)}>

@@ -42,7 +42,7 @@ const exampleReplies = [
   ],
   [
     /apex|racing|telemetry/i,
-    "Apex experiments with feedback from racing sessions. GT7 Telemetry captures UDP packets for later analysis.",
+    "Apex experiments with feedback from racing sessions using FastAPI and local Ollama.",
   ],
   [
     /experience|aethra/i,

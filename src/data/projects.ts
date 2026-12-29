@@ -87,12 +87,6 @@ export const projects: readonly Project[] = [
     sources: [{ slug: "apex-ai-race-engineer" }],
   },
   {
-    id: "gt7-telemetry",
-    name: "GT7 Telemetry",
-    summary: "Capture UDP telemetry packets for analysis.",
-    sources: [{ slug: "gt7-telemetry-parser" }],
-  },
-  {
     id: "stock-tracker",
     name: "Stock Tracker",
     summary:
