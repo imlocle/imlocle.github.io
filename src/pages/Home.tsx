@@ -5,7 +5,6 @@ import {
   FeaturedProjects,
   Portrait,
 } from "@components/page/Portfolio";
-import { alfredEnabled } from "@config/alfred";
 import { experiencePath } from "@data/experience";
 import { projectsPath } from "@data/projects";
 
@@ -58,7 +57,7 @@ export default function Home() {
         </div>
         <FeaturedProjects />
       </section>
-      {alfredEnabled ? <AlfredCallout /> : <p></p>}
+      <AlfredCallout />
       <section className="about-callout" data-reveal="0">
         <h2>Before software, I studied history.</h2>
         <p>

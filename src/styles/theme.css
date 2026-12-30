@@ -1301,3 +1301,63 @@ img {
     content: "↓";
   }
 }
+
+.alfred-answers {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.alfred-answers details {
+  border-bottom: 1px solid var(--line);
+}
+
+.alfred-answers summary {
+  min-height: 44px;
+  padding: 0.65rem 0.25rem;
+  color: var(--blue);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.alfred-answer {
+  padding: 0.4rem 0.25rem 0.9rem;
+}
+
+.alfred-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.15rem;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  list-style: none;
+}
+
+.alfred-links a {
+  display: inline-block;
+  padding-block: 0.2rem;
+}
+
+.alfred-custom {
+  margin-top: 1.5rem;
+}
+
+.alfred-reply {
+  border-top: 1px solid var(--line);
+  padding-block: 0.7rem;
+  overflow-wrap: anywhere;
+}
+
+.alfred-reply-text {
+  white-space: pre-wrap;
+}
+
+.alfred-custom button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.75;
+}
+
+@media (scripting: none) {
+  .alfred-live {
+    display: none;
+  }
+}

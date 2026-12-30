@@ -8,6 +8,16 @@ import { setTimeout as delay } from "node:timers/promises";
 
 import { preview } from "vite";
 
+import { alfredConfig } from "../dist-ssr/entry-server.js";
+
+if (alfredConfig) {
+  assert.equal(
+    alfredConfig.endpoint,
+    "https://mock.example/v1/ask",
+    "Browser fixtures require the reserved mock.example endpoint"
+  );
+}
+
 const previewServer = await preview({
   logLevel: "silent",
   preview: { host: "127.0.0.1", port: 0 },
@@ -175,6 +185,151 @@ try {
     await send(method);
   if (screenshotDir) await mkdir(screenshotDir, { recursive: true });
 
+  const fixture = () => {
+    const originalFetch = window.fetch.bind(window);
+    const originalTimer = window.setTimeout.bind(window);
+    window.alfredFixture = { widgets: 0, removed: 0, calls: [], mode: "reply" };
+    const state = window.alfredFixture;
+    window.setTimeout = (task, ms, ...args) =>
+      originalTimer(
+        task,
+        ms === 20_000 && state.mode === "timeout" ? 250 : ms,
+        ...args
+      );
+    window.turnstile = {
+      render(container, options) {
+        state.widgets++;
+        state.action = options.action;
+        if (state.mode === "verification") options["error-callback"]();
+        else {
+          const verify = document.createElement("button");
+          verify.type = "button";
+          verify.textContent = "Complete test verification";
+          verify.addEventListener("click", () =>
+            options.callback("fixture-token-" + state.widgets)
+          );
+          container.replaceChildren(verify);
+        }
+        return String(state.widgets);
+      },
+      remove() {
+        state.removed++;
+        document.querySelector(".alfred-verification button")?.remove();
+      },
+    };
+    window.fetch = (url, request) => {
+      if (url !== "https://mock.example/v1/ask")
+        return originalFetch(url, request);
+      state.calls.push(JSON.parse(request.body));
+      switch (state.mode) {
+        case "monthly":
+          return Promise.resolve(
+            Response.json(
+              { error: { code: "GLOBAL_MONTH_LIMIT", retryAfter: 86400 } },
+              { status: 429 }
+            )
+          );
+        case "monthlyUnknown":
+          return Promise.resolve(
+            Response.json(
+              { error: { code: "GLOBAL_MONTH_LIMIT" } },
+              { status: 429 }
+            )
+          );
+        case "visitor":
+          return Promise.resolve(
+            Response.json(
+              { error: { code: "VISITOR_MINUTE_LIMIT", retryAfter: 1 } },
+              { status: 429 }
+            )
+          );
+        case "disabled":
+          return Promise.resolve(
+            Response.json({ error: { code: "DISABLED" } }, { status: 503 })
+          );
+        case "unavailable":
+          return Promise.resolve(
+            Response.json({ error: { code: "UNAVAILABLE" } }, { status: 503 })
+          );
+        case "unexpected":
+          return Promise.resolve(Response.json({ reply: 42 }));
+        case "network":
+          return Promise.reject(new TypeError("Synthetic offline error"));
+        case "timeout":
+        case "pending":
+          return new Promise((_, reject) => {
+            request.signal.addEventListener(
+              "abort",
+              () => {
+                state.aborted = true;
+                reject(request.signal.reason);
+              },
+              { once: true }
+            );
+          });
+        default:
+          return Promise.resolve(
+            Response.json({
+              source: "generated",
+              reply: '<img src="/must-not-load" onerror="alert(1)">',
+            })
+          );
+      }
+    };
+  };
+
+  if (alfredConfig)
+    await send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `(${fixture})()`,
+    });
+
+  async function pressEnter() {
+    for (const type of ["keyDown", "keyUp"]) {
+      await send("Input.dispatchKeyEvent", {
+        type,
+        key: "Enter",
+        code: "Enter",
+        windowsVirtualKeyCode: 13,
+        ...(type === "keyDown" ? { text: "\r", unmodifiedText: "\r" } : {}),
+      });
+    }
+  }
+
+  async function openQuestion(index = 0) {
+    await evaluate(
+      `document.querySelectorAll('.alfred-answers summary')[${index}].focus()`
+    );
+    await pressEnter();
+    assert.deepEqual(
+      await evaluate(`(() => {
+      const question = document.querySelectorAll('.alfred-answers details')[${index}];
+      return [question.open, question.querySelector('summary').matches(':focus-visible'),
+        question.querySelector('.alfred-answer a').getClientRects().length > 0];
+    })()`),
+      [true, true, true]
+    );
+  }
+
+  async function until(expression) {
+    for (let attempt = 0; attempt < 80; attempt++) {
+      if (await evaluate(expression)) return;
+      await delay(25);
+    }
+    assert.fail("Timed out waiting for " + expression);
+  }
+
+  async function captureAlfred(name, selector = "#ask-alfred") {
+    if (!screenshotDir) return;
+    await evaluate(
+      `document.querySelector(${JSON.stringify(selector)}).scrollIntoView()`
+    );
+    const { data } = await send("Page.captureScreenshot");
+    await writeFile(
+      join(screenshotDir, name + ".png"),
+      Buffer.from(data, "base64")
+    );
+  }
+
   for (const width of [375, 768, 1024, 1440]) {
     await send("Emulation.setDeviceMetricsOverride", {
       width,
@@ -188,6 +343,9 @@ try {
     for (const [id, path] of [
       ["home", "/"],
       ["projects", "/projects/"],
+      ["experience", "/experience/"],
+      ["contact", "/contact/"],
+      ["writing", "/writing/"],
       ...Object.keys(storyGroups).map(id => [id, `/projects/${id}/`]),
     ]) {
       await visit(path);
@@ -217,11 +375,41 @@ try {
           width === 375 ? 1 : 2
         );
       }
-      if (id === "alfred")
-        assert.match(
-          await evaluate("document.querySelector('#ask-alfred').innerText"),
-          /paused/
+      if (id === "alfred") {
+        const count = requests.length;
+        if (!alfredConfig)
+          await captureAlfred(`alfred-static-collapsed-${width}`);
+        await openQuestion();
+        if (!alfredConfig)
+          for (let index = 1; index < 8; index++) await openQuestion(index);
+        assert.equal(
+          requests.length,
+          count,
+          "Reviewed answers make no network requests"
         );
+        assert.ok(
+          await evaluate(
+            "document.querySelector('#ask-alfred').scrollWidth <= document.querySelector('#ask-alfred').clientWidth"
+          )
+        );
+        if (alfredConfig)
+          assert.deepEqual(
+            await evaluate(
+              "[alfredFixture.widgets, alfredFixture.calls.length]"
+            ),
+            [0, 0]
+          );
+        else
+          assert.match(
+            await evaluate(
+              "document.querySelector('#ask-alfred > p').textContent"
+            ),
+            /^Explore Loc's engineering experience, technical background and personal projects through a selection of frequently asked questions\.$/
+          );
+        await captureAlfred(
+          `alfred-${alfredConfig ? "enabled" : "static-expanded"}-${width}`
+        );
+      }
       if (width === 375 || width === 1440) {
         if (screenshotDir && id !== "home") {
           const { cssContentSize } = await send("Page.getLayoutMetrics");
@@ -258,10 +446,155 @@ try {
     }
   }
 
+  if (alfredConfig) {
+    const form = "document.querySelector('#ask-alfred form')";
+    const submit = `${form}.querySelector('button[type=submit]')`;
+    const status = `${form}.querySelector('.form-status').textContent`;
+    async function begin(mode) {
+      await evaluate(`alfredFixture.mode = ${JSON.stringify(mode)};
+        document.querySelector('#alfred-question').focus()`);
+      if (!(await evaluate("document.querySelector('#alfred-question').value")))
+        await send("Input.insertText", { text: "What does Loc build?" });
+      await evaluate(submit + ".click()");
+    }
+    async function sendQuestion(mode) {
+      await begin(mode);
+      await until("!!document.querySelector('.alfred-verification button')");
+      await evaluate(
+        "document.querySelector('.alfred-verification button').click()"
+      );
+      await until(submit + ".getAttribute('aria-disabled') === 'false'");
+      await evaluate(submit + ".click(); " + form + ".requestSubmit()");
+    }
+
+    async function askReviewed() {
+      const before = await evaluate(
+        "[alfredFixture.widgets, alfredFixture.calls.length]"
+      );
+      const networkBefore = requests.length;
+      await evaluate(
+        "document.querySelector('#alfred-question').focus(); document.querySelector('#alfred-question').select()"
+      );
+      await send("Input.insertText", { text: "  WHAT   IS AETHRA SYSTEMS  " });
+      await until(submit + ".textContent.includes('Show portfolio answer')");
+      await evaluate(submit + ".click()");
+      await until(
+        "document.querySelector('.alfred-reply:last-child')?.textContent.includes('Prepared portfolio answer')"
+      );
+      assert.deepEqual(
+        await evaluate(
+          `[...document.querySelectorAll('.alfred-reply:last-child a')].map(link => link.getAttribute('href'))`
+        ),
+        ["/experience/#aethra", "https://aethrasystems.com/"]
+      );
+      assert.deepEqual(
+        await evaluate("[alfredFixture.widgets, alfredFixture.calls.length]"),
+        before
+      );
+      assert.equal(requests.length, networkBefore);
+    }
+
+    await visit("/projects/alfred/?fixture=reviewed");
+    await askReviewed();
+    await visit("/projects/alfred/#ask-alfred");
+    await until("!!document.querySelector('#alfred-question')");
+    await evaluate(submit + ".click()");
+    await until(
+      "document.querySelector('#alfred-validation').textContent.includes('500')"
+    );
+    assert.equal(await evaluate("alfredFixture.widgets"), 0);
+    await begin("verification");
+    await until(submit + ".textContent.includes('Retry verification')");
+    assert.equal(await evaluate("alfredFixture.calls.length"), 0);
+    await sendQuestion("reply");
+    await until("!!document.querySelector('.alfred-reply')");
+    assert.deepEqual(await evaluate("alfredFixture.calls"), [
+      { question: "What does Loc build?", turnstileToken: "fixture-token-2" },
+    ]);
+    assert.equal(await evaluate("alfredFixture.action"), "alfred_ask");
+    assert.equal(
+      await evaluate("document.querySelector('.alfred-reply img')"),
+      null
+    );
+    assert.match(
+      await evaluate("document.querySelector('.alfred-reply').textContent"),
+      /AI-generated answer.*<img/s
+    );
+    await captureAlfred("alfred-generated", ".alfred-custom");
+
+    await sendQuestion("pending");
+    await until(status + ".includes('Sending')");
+    assert.equal(await evaluate("alfredFixture.calls.length"), 2);
+    await captureAlfred("alfred-loading", ".alfred-custom");
+    const stop = `${form}.querySelector('button[type=button]')`;
+    assert.equal(await evaluate(stop + ".textContent"), "Stop waiting");
+    await evaluate(stop + ".focus()");
+    await pressEnter();
+    await until("alfredFixture.aborted === true");
+    assert.match(
+      await evaluate(status),
+      /Stopped waiting.*may still be processing/
+    );
+    assert.equal(await evaluate(submit + " === document.activeElement"), true);
+
+    for (const [mode, message] of [
+      ["timeout", "timed out"],
+      ["network", "Check your connection"],
+      ["unexpected", "unreadable reply"],
+      ["unavailable", "temporarily unavailable"],
+      ["visitor", "short-term question limit"],
+      ["monthly", "local time"],
+    ]) {
+      await sendQuestion(mode);
+      await until(status + ".includes(" + JSON.stringify(message) + ")");
+      if (mode === "visitor" || mode === "monthly") {
+        const before = await evaluate(
+          "[alfredFixture.widgets, alfredFixture.calls.length]"
+        );
+        assert.equal(
+          await evaluate(submit + ".getAttribute('aria-disabled')"),
+          "true"
+        );
+        await evaluate(form + ".requestSubmit()");
+        if (mode === "visitor")
+          await until(submit + ".getAttribute('aria-disabled') === 'false'");
+        assert.deepEqual(
+          await evaluate("[alfredFixture.widgets, alfredFixture.calls.length]"),
+          before
+        );
+      }
+    }
+    assert.equal(
+      await evaluate("document.querySelectorAll('.alfred-reply').length"),
+      1
+    );
+    await askReviewed();
+    await openQuestion();
+    await captureAlfred("alfred-monthly", ".alfred-custom");
+    for (const [mode, message] of [
+      ["disabled", "paused"],
+      ["monthlyUnknown", "temporarily unavailable"],
+    ]) {
+      await visit("/projects/alfred/");
+      await sendQuestion(mode);
+      await until(status + ".includes(" + JSON.stringify(message) + ")");
+      assert.equal(
+        await evaluate(submit + ".getAttribute('aria-disabled')"),
+        "true"
+      );
+      assert.doesNotMatch(await evaluate(status), /local time/);
+    }
+    console.log(
+      "Alfred fixture checks passed, including verification, cancellation, timeout and retry gates."
+    );
+  }
+
   // Also exercise the simulation when the browser loads only HTML, CSS, and images.
   await send("Emulation.setScriptExecutionDisabled", { value: true });
   await visit("/projects/ai-server/");
   await selectNext("server-workflows");
+  await visit("/projects/alfred/");
+  for (let index = 0; index < 8; index++) await openQuestion(index);
 
   assert.deepEqual(errors, []);
   assert.ok(requests.length > 0);

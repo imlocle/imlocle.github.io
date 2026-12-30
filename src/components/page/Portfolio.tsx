@@ -48,7 +48,7 @@ export function AlfredCallout() {
     <section className="about-callout">
       <h2>Meet Alfred</h2>
       <p>
-        Ask my AI assistant about my engineering experience, projects and
+        Explore short answers about my engineering experience, projects and
         technical decisions.
       </p>
       <a className="action" href={storyPath("alfred") + "#ask-alfred"}>

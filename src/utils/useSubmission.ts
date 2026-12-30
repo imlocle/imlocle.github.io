@@ -11,7 +11,8 @@ export function useSubmission(
   timeoutMs = REQUEST_TIMEOUT_MS,
   unavailableMessage?: string,
   timeoutMessage = unavailableMessage ??
-    "The request timed out. Please try again."
+    "The request timed out. Please try again.",
+  cancelMessage = "Request canceled."
 ) {
   const [status, setStatus] = useState<Status>({ kind: "idle", message: "" });
   const active = useRef<AbortController | null>(null);
@@ -59,10 +60,11 @@ export function useSubmission(
   }
 
   const cancel = useCallback(() => {
-    active.current?.abort();
+    if (!active.current) return;
+    active.current.abort();
     active.current = null;
-    setStatus({ kind: "idle", message: "Request canceled." });
-  }, []);
+    setStatus({ kind: "idle", message: cancelMessage });
+  }, [cancelMessage]);
 
   return { status, submit, cancel };
 }

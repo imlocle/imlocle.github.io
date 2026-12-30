@@ -3,12 +3,11 @@ import { useRef, useState } from "react";
 import AlfredAlternatives from "@components/feature/AlfredAlternatives";
 import {
   alfredError,
-  EXAMPLE_QUESTIONS,
+  AlfredRequestError,
   MAX_QUESTION,
   questionSize,
 } from "@utils/alfredApi";
 import { localOutcome, scenarios } from "@utils/localAlfred";
-import { RequestError } from "@utils/requests";
 import { useSubmission } from "@utils/useSubmission";
 
 export default function LocalAlfred() {
@@ -17,14 +16,14 @@ export default function LocalAlfred() {
   const field = useRef<HTMLTextAreaElement>(null);
   const { status, submit, cancel } = useSubmission(
     3500,
-    "The simulated request timed out."
+    "Alfred couldn’t be reached. Check your connection and try again.",
+    "The request timed out. You can try again."
   );
   const length = questionSize(question);
   const pending = status.kind === "pending";
 
   return (
-    <section className="demo-panel" id="ask-alfred" tabIndex={-1}>
-      <h2>Ask Alfred</h2>
+    <div className="alfred-custom">
       <p className="meta">
         <strong>Local demo</strong> · Replies stay in this browser.
       </p>
@@ -48,29 +47,18 @@ export default function LocalAlfred() {
             });
             if (outcome.error) {
               const [status, code, retryAfter] = outcome.error;
-              throw new RequestError(
-                alfredError(status, { error: { code, retryAfter } }, null)
-              );
+              throw alfredError(status, { error: { code, retryAfter } }, null);
             }
+            if (scenario === "network")
+              throw new TypeError("Simulated network failure");
+            if (scenario === "unexpected")
+              throw new AlfredRequestError(
+                "Alfred returned an unreadable reply. You can try again."
+              );
             return outcome.reply;
           });
         }}
       >
-        <div className="actions">
-          {EXAMPLE_QUESTIONS.map(example => (
-            <button
-              key={example}
-              className="quiet-button"
-              type="button"
-              onClick={() => {
-                setQuestion(example);
-                field.current?.focus();
-              }}
-            >
-              {example}
-            </button>
-          ))}
-        </div>
         <label htmlFor="local-alfred-scenario">Simulated scenario</label>
         <select
           id="local-alfred-scenario"
@@ -133,6 +121,6 @@ export default function LocalAlfred() {
         </p>
         {status.kind === "error" && <AlfredAlternatives />}
       </form>
-    </section>
+    </div>
   );
 }

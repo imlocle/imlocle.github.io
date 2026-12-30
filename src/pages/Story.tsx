@@ -1,14 +1,14 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense } from "react";
 
 import CompanyCoverage from "@components/page/CompanyCoverage";
 import { Arrow, SourceLinks } from "@components/page/Portfolio";
 import CaseStudyIllustration from "@components/story/CaseStudyIllustrations";
 import { relatedStories, type Story, storyPath } from "@data/stories";
+import AlfredChat from "@components/feature/AlfredChat";
+import AlfredAnswers from "@components/feature/AlfredAnswers";
 import AlfredAlternatives from "@components/feature/AlfredAlternatives";
 import { alfredConfig, alfredEnabled } from "@config/alfred";
-import { PAUSED, UNAVAILABLE } from "@utils/alfredApi";
-
-const AlfredChat = lazy(() => import("@components/feature/AlfredChat"));
+import { UNAVAILABLE } from "@utils/alfredApi";
 
 const LocalAlfred =
   import.meta.env.ALFRED_DEV_SERVER &&
@@ -18,48 +18,41 @@ const LocalAlfred =
     : null;
 
 function AlfredDemo() {
-  const [opened, setOpened] = useState(false);
-  if (
+  const Mock =
     LocalAlfred &&
     typeof window !== "undefined" &&
     window.location.origin === "http://localhost:5173"
-  ) {
-    return (
-      <Suspense fallback={<p role="status">Loading the local demo…</p>}>
-        <LocalAlfred />
-      </Suspense>
-    );
-  }
+      ? LocalAlfred
+      : null;
   return (
     <section className="demo-panel" id="ask-alfred" tabIndex={-1}>
       <h2>Ask Alfred</h2>
       <p>
-        This demo allows up to five questions per UTC day per network address.
-        Please avoid sharing sensitive information. Alfred answers each question
-        independently, and AI-generated answers may contain inaccuracies.
+        {alfredConfig
+          ? "Explore Loc's engineering experience, technical background and personal projects. Choose a question below or ask your own."
+          : "Explore Loc's engineering experience, technical background and personal projects through a selection of frequently asked questions."}
       </p>
-      {!alfredConfig ? (
+      <AlfredAnswers showAttribution={Boolean(alfredConfig)} />
+      {Mock ? (
+        <Suspense fallback={<p role="status">Loading the local demo…</p>}>
+          <Mock />
+        </Suspense>
+      ) : alfredConfig ? (
         <>
-          <br />
-          <p>{alfredEnabled ? UNAVAILABLE : PAUSED}</p>
-          <AlfredAlternatives />
-        </>
-      ) : opened ? (
-        <Suspense fallback={<p role="status">Loading the demo…</p>}>
           <AlfredChat
             endpoint={alfredConfig.endpoint}
             siteKey={alfredConfig.siteKey}
           />
-        </Suspense>
-      ) : (
-        <button
-          type="button"
-          className="button"
-          onClick={() => setOpened(true)}
-        >
-          Open the demo
-        </button>
-      )}
+          <noscript>
+            <p>Custom questions require JavaScript.</p>
+          </noscript>
+        </>
+      ) : alfredEnabled ? (
+        <>
+          <p>{UNAVAILABLE}</p>
+          <AlfredAlternatives />
+        </>
+      ) : null}
     </section>
   );
 }

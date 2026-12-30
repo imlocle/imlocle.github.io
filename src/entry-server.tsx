@@ -18,6 +18,7 @@ export async function render(path: string) {
   return renderToString(<App Page={Page} path={path} />);
 }
 
+export { alfredAnswers, findReviewedAnswer } from "@data/alfredAnswers";
 export { experience } from "@data/experience";
 export { projects } from "@data/projects";
 export { stories } from "@data/stories";

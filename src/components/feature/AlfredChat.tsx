@@ -1,16 +1,32 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { AlfredAnswerLinks } from "@components/feature/AlfredAnswers";
 import AlfredAlternatives from "@components/feature/AlfredAlternatives";
-import { type Turnstile, loadTurnstile } from "@components/feature/turnstile";
+import { findReviewedAnswer, type ReviewedAnswer } from "@data/alfredAnswers";
+import { loadTurnstile } from "@components/feature/turnstile";
 import {
+  AlfredRequestError,
+  type AlfredReply,
   ALFRED_TIMEOUT_MS,
   askAlfred,
-  EXAMPLE_QUESTIONS,
+  INVALID_QUESTION,
   MAX_QUESTION,
+  NETWORK_ERROR,
   questionSize,
-  UNAVAILABLE,
 } from "@utils/alfredApi";
 import { useSubmission } from "@utils/useSubmission";
+
+type Reply = { question: string } & (
+  | AlfredReply
+  | { source: "reviewed"; text: string; links: ReviewedAnswer["links"] }
+);
+
+const replyLabels = {
+  reviewed: "Prepared portfolio answer",
+  generated: "AI-generated answer",
+  prewritten: "Alfred’s prepared answer",
+  unknown: "Alfred’s answer",
+};
 
 export default function AlfredChat({
   endpoint,
@@ -20,37 +36,83 @@ export default function AlfredChat({
   siteKey: string;
 }) {
   const [question, setQuestion] = useState("");
+  const [replies, setReplies] = useState<Reply[]>([]);
+  const [verification, setVerification] = useState(0);
+  const [verificationStatus, setVerificationStatus] = useState("");
+  const [verificationFailed, setVerificationFailed] = useState(false);
   const [verified, setVerified] = useState(false);
-  const [widgetMessage, setWidgetMessage] = useState("Loading verification…");
-  const [widgetError, setWidgetError] = useState(false);
-  const [widgetRevision, setWidgetRevision] = useState(0);
+  const [validation, setValidation] = useState("");
+  const [retryAt, setRetryAt] = useState<number | null>();
   const field = useRef<HTMLTextAreaElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const token = useRef<string | null>(null);
-  const sending = useRef(false);
-  const widget = useRef<{ api: Turnstile; id: string } | null>(null);
   const { status, submit, cancel } = useSubmission(
     ALFRED_TIMEOUT_MS,
-    UNAVAILABLE,
-    "The request timed out. Complete a fresh verification if you want to try again."
+    NETWORK_ERROR,
+    "The request timed out. You can try again with a fresh verification.",
+    "Stopped waiting for a reply. Alfred may still be processing your question."
   );
   const pending = status.kind === "pending";
-  const tooLong = questionSize(question) > MAX_QUESTION;
+  const length = questionSize(question);
+  const blocked = retryAt !== undefined;
+  const reviewed =
+    length <= MAX_QUESTION ? findReviewedAnswer(question) : undefined;
 
-  useEffect(() => field.current?.focus(), []);
+  function clearVerification() {
+    token.current = null;
+    setVerification(0);
+    setVerified(false);
+    setVerificationFailed(false);
+    setVerificationStatus("");
+  }
+
   useEffect(() => {
+    if (typeof retryAt !== "number") return;
+    let timer: number;
+    function schedule(deadline: number) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) setRetryAt(undefined);
+      else
+        timer = window.setTimeout(
+          () => schedule(deadline),
+          Math.min(remaining, 2_147_483_647)
+        );
+    }
+    schedule(retryAt);
+    return () => window.clearTimeout(timer);
+  }, [retryAt]);
+
+  useEffect(() => {
+    function leavePage() {
+      token.current = null;
+      setVerification(0);
+      setVerified(false);
+      cancel();
+    }
+    window.addEventListener("pagehide", leavePage);
+    return () => window.removeEventListener("pagehide", leavePage);
+  }, [cancel]);
+
+  useEffect(() => {
+    if (!verification) return;
     let active = true;
+    let remove: (() => void) | undefined;
     function invalidate(message: string) {
       if (!active) return;
       token.current = null;
       setVerified(false);
-      setWidgetMessage(message);
-      setWidgetError(true);
+      setVerificationFailed(true);
+      setVerificationStatus(message);
     }
     void loadTurnstile()
       .then(api => {
-        if (!active || !container.current) return;
-        const id = api.render(container.current, {
+        const target = container.current;
+        if (!active || !target) return;
+        setVerificationStatus(
+          "Complete the verification to send your question."
+        );
+        const id = api.render(target, {
           sitekey: siteKey,
           action: "alfred_ask",
           "response-field": false,
@@ -59,184 +121,193 @@ export default function AlfredChat({
           size: "compact",
           theme: "light",
           callback: value => {
-            if (!active || sending.current) return;
+            if (!active) return;
             if (!/^[!-~]{1,2048}$/.test(value)) {
               invalidate("Verification didn't complete.");
               return;
             }
             token.current = value;
             setVerified(true);
-            setWidgetError(false);
-            setWidgetMessage("Verification complete.");
+            setVerificationFailed(false);
+            setVerificationStatus(
+              "Verification complete. You can send your question."
+            );
           },
           "error-callback": () => invalidate("Verification is unavailable."),
           "timeout-callback": () => invalidate("Verification timed out."),
-          "expired-callback": () =>
-            invalidate("Verification expired. Please complete a fresh check."),
+          "expired-callback": () => invalidate("Verification expired."),
         });
-        widget.current = { api, id };
+        remove = () => api.remove(id);
+        if (document.activeElement === button.current) target.focus();
       })
       .catch(() => invalidate("Verification couldn't load."));
-    function releaseWidget() {
+    return () => {
       active = false;
       token.current = null;
-      const previous = widget.current;
-      widget.current = null;
       try {
-        previous?.api.remove(previous.id);
+        remove?.();
       } catch {
-        // The iframe may already have been removed.
+        // The provider may already have removed its iframe.
       }
-    }
-
-    function leavePage() {
-      releaseWidget();
-      if (sending.current) {
-        sending.current = false;
-        cancel();
-      }
-    }
-
-    function restorePage(event: PageTransitionEvent) {
-      if (!event.persisted) return;
-      setVerified(false);
-      setWidgetError(false);
-      setWidgetMessage("Loading verification…");
-      setWidgetRevision(revision => revision + 1);
-    }
-
-    window.addEventListener("pagehide", leavePage);
-    window.addEventListener("pageshow", restorePage);
-    return () => {
-      releaseWidget();
-      window.removeEventListener("pagehide", leavePage);
-      window.removeEventListener("pageshow", restorePage);
     };
-  }, [cancel, siteKey, widgetRevision]);
+  }, [siteKey, verification]);
 
-  const resetVerification = useCallback(() => {
+  function startVerification() {
     token.current = null;
     setVerified(false);
-    setWidgetError(false);
-    setWidgetMessage("Complete the verification to ask another question.");
-    if (widget.current) {
-      try {
-        widget.current.api.reset(widget.current.id);
-        return;
-      } catch {
-        // A removed or blocked iframe needs a fresh render.
-      }
-    }
-    setWidgetRevision(revision => revision + 1);
-  }, []);
-
-  function cancelRequest() {
-    cancel();
-    if (sending.current) {
-      sending.current = false;
-      resetVerification();
-    }
-    field.current?.focus();
+    setVerificationFailed(false);
+    setVerificationStatus("Loading verification…");
+    setVerification(current => current + 1);
   }
 
-  useEffect(() => {
-    if (status.kind === "pending" || !sending.current) return;
-    if (status.kind === "idle") return;
-    sending.current = false;
-    resetVerification();
-  }, [status, resetVerification]);
-
   return (
-    <form
-      className="message-form"
-      onSubmit={event => {
-        event.preventDefault();
-        if (sending.current || !token.current || tooLong || !question.trim())
-          return;
-        const freshToken = token.current;
-        token.current = null;
-        sending.current = true;
-        setVerified(false);
-        void submit(signal =>
-          askAlfred(endpoint, question, freshToken, signal)
-        );
-      }}
-    >
-      <div className="actions">
-        {EXAMPLE_QUESTIONS.map(example => (
+    <div className="alfred-custom alfred-live">
+      <h3>Ask a custom question</h3>
+      <p className="meta">
+        Please avoid sharing sensitive information. Questions are sent
+        separately, and AI-generated answers can contain errors.
+      </p>
+      <form
+        className="message-form"
+        noValidate
+        onSubmit={event => {
+          event.preventDefault();
+          if (pending || (blocked && !reviewed)) return;
+          if (!question.trim() || length > MAX_QUESTION) {
+            setValidation(INVALID_QUESTION);
+            field.current?.focus();
+            return;
+          }
+          if (reviewed) {
+            clearVerification();
+            setReplies(previous => [
+              ...previous,
+              {
+                source: "reviewed",
+                text: reviewed.answer,
+                links: reviewed.links,
+                question: question.trim(),
+              },
+            ]);
+            setQuestion("");
+            return;
+          }
+          if (!verification || verificationFailed) {
+            startVerification();
+            return;
+          }
+          const freshToken = token.current;
+          if (!freshToken) return;
+          clearVerification();
+          void submit(async signal => {
+            try {
+              const submitted = question.trim();
+              const reply = await askAlfred(
+                endpoint,
+                submitted,
+                freshToken,
+                signal
+              );
+              signal.throwIfAborted();
+              setReplies(previous => [
+                ...previous,
+                { ...reply, question: submitted },
+              ]);
+              setQuestion("");
+              return "Answer received.";
+            } catch (error) {
+              if (!signal.aborted && error instanceof AlfredRequestError)
+                setRetryAt(error.retryAt);
+              throw error;
+            }
+          });
+        }}
+      >
+        <label htmlFor="alfred-question">Your question</label>
+        <textarea
+          id="alfred-question"
+          ref={field}
+          value={question}
+          onChange={event => {
+            setQuestion(event.target.value);
+            setValidation("");
+          }}
+          required
+          readOnly={pending}
+          rows={3}
+          aria-describedby="alfred-count alfred-validation"
+          aria-invalid={length > MAX_QUESTION || !!validation || undefined}
+        />
+        <p id="alfred-count" className="meta">
+          {length} / {MAX_QUESTION} characters
+        </p>
+        <p id="alfred-validation" role="status">
+          {validation}
+        </p>
+        {verification > 0 && (
+          <div
+            className="alfred-verification"
+            ref={container}
+            role="group"
+            aria-label="Question verification"
+            tabIndex={-1}
+          />
+        )}
+        <p role="status">{verification > 0 ? verificationStatus : ""}</p>
+        <div className="actions">
           <button
-            key={example}
-            className="quiet-button"
-            type="button"
-            onClick={() => {
-              setQuestion(example);
-              field.current?.focus();
-            }}
+            className="button"
+            type="submit"
+            ref={button}
+            aria-disabled={
+              pending ||
+              (!reviewed &&
+                (blocked ||
+                  (!!verification && !verified && !verificationFailed)))
+            }
           >
-            {example}
+            {reviewed
+              ? "Show portfolio answer"
+              : verificationFailed
+                ? "Retry verification"
+                : verification
+                  ? "Send question"
+                  : "Verify to ask"}
           </button>
+          {pending && (
+            <button
+              className="quiet-button"
+              type="button"
+              onClick={() => {
+                cancel();
+                button.current?.focus();
+              }}
+            >
+              Stop waiting
+            </button>
+          )}
+        </div>
+        <p className="form-status" role="status" data-state={status.kind}>
+          {status.kind !== "success" && status.message}
+        </p>
+        {(verificationFailed || status.kind === "error") && (
+          <AlfredAlternatives />
+        )}
+      </form>
+      <div role="log" aria-label="Custom question answers">
+        {replies.map((reply, index) => (
+          <article className="alfred-reply" key={index}>
+            <p className="meta">{replyLabels[reply.source]}</p>
+            <p>
+              <strong>{reply.question}</strong>
+            </p>
+            <p className="alfred-reply-text">{reply.text}</p>
+            {reply.source === "reviewed" && (
+              <AlfredAnswerLinks links={reply.links} />
+            )}
+          </article>
         ))}
       </div>
-      <label htmlFor="alfred-question">Your question</label>
-      <textarea
-        id="alfred-question"
-        ref={field}
-        value={question}
-        onChange={event => setQuestion(event.target.value)}
-        required
-        rows={3}
-        aria-describedby="alfred-count alfred-status"
-        aria-invalid={tooLong || undefined}
-      />
-      <p id="alfred-count" className="meta">
-        {questionSize(question)} / {MAX_QUESTION} characters
-      </p>
-      <div className="alfred-verification" ref={container} />
-      <p role="status">{widgetMessage}</p>
-      {widgetError && !pending && (
-        <button
-          className="quiet-button"
-          type="button"
-          onClick={resetVerification}
-        >
-          Retry verification
-        </button>
-      )}
-      <div className="actions">
-        <button
-          className="button"
-          type="submit"
-          disabled={pending || !verified || tooLong || !question.trim()}
-        >
-          Ask Alfred
-        </button>
-        {pending && (
-          <button
-            className="quiet-button"
-            type="button"
-            onClick={cancelRequest}
-          >
-            Cancel request
-          </button>
-        )}
-      </div>
-      <p
-        className="form-status"
-        id="alfred-status"
-        role="status"
-        data-state={status.kind}
-      >
-        {status.kind === "success" ? (
-          <>
-            <strong>Alfred's reply</strong>
-            <br />
-            {status.message}
-          </>
-        ) : (
-          status.message
-        )}
-      </p>
-      {(widgetError || status.kind === "error") && <AlfredAlternatives />}
-    </form>
+    </div>
   );
 }

@@ -6,7 +6,6 @@ import {
   PageTitle,
   SourceLinks,
 } from "@components/page/Portfolio";
-import { alfredEnabled } from "@config/alfred";
 import { projectMark, remainingProjects } from "@data/projects";
 import { storyPath } from "@data/stories";
 import { GITHUB_LINK } from "@utils/constants";
@@ -33,7 +32,7 @@ export default function Projects() {
         <h2 className="sr-only">Featured personal projects</h2>
         <FeaturedProjects listing />
       </section>
-      {alfredEnabled ? <AlfredCallout /> : <p></p>}
+      <AlfredCallout />
       <section className="more-projects">
         <h2 data-reveal="0">More things I've built</h2>
         <ul className="project-rows">

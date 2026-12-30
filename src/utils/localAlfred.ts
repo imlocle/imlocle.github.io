@@ -2,7 +2,11 @@ export const scenarios = {
   reply: "Normal reply",
   slow: "Slow reply",
   visitor: "Visitor rate limit",
-  global: "Global rate limit",
+  global: "Global daily limit",
+  monthly: "Global monthly allowance exhausted",
+  disabled: "Backend disabled",
+  network: "Network failure",
+  unexpected: "Unexpected response",
   unavailable: "Service unavailable",
   verification: "Verification failure",
   timeout: "Request timeout",
@@ -11,6 +15,8 @@ export const scenarios = {
 const failures = {
   visitor: [429, "VISITOR_MINUTE_LIMIT", 20],
   global: [429, "GLOBAL_DAY_LIMIT", 7200],
+  monthly: [429, "GLOBAL_MONTH_LIMIT", 86400],
+  disabled: [503, "DISABLED"],
   unavailable: [503, "UNAVAILABLE"],
   verification: [403, "VERIFICATION_FAILED"],
 } as const;
@@ -67,6 +73,8 @@ export function localOutcome(
   if (
     scenario === "visitor" ||
     scenario === "global" ||
+    scenario === "monthly" ||
+    scenario === "disabled" ||
     scenario === "unavailable" ||
     scenario === "verification"
   ) {

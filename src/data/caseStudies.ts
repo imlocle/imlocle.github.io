@@ -83,9 +83,9 @@ export const caseStudies = {
     title:
       "How do you put an AI assistant on a public website without giving it an unlimited budget?",
     intro:
-      "I wanted visitors to be able to ask about my work without reading every project page. Once I had a chatbot, I had to decide what it could read, how often it could run, and how the site should behave when it was unavailable.",
+      "I wanted visitors to be able to ask about my work without reading every project page. Once I had a chatbot, I had to decide what it could read, how often it could run, and which questions I could answer with reviewed portfolio material.",
     description:
-      "How I designed a portfolio assistant with Amazon Bedrock, curated public knowledge, transactional inference allowances, and a fallback when the demo is unavailable.",
+      "How I designed a portfolio assistant with Amazon Bedrock, curated public knowledge, transactional inference allowances, and reviewed answers that visitors can explore on the portfolio.",
     social: {
       image: "/projects/alfred/social-preview.png",
       alt: "Alfred case study with an illustrated question bubble and branching request paths",
@@ -97,7 +97,7 @@ export const caseStudies = {
       },
       {
         title: "Following a question",
-        text: "The React and TypeScript interface sends the question through API Gateway to a Python Lambda. Terraform defines the AWS infrastructure. For “What is FileSling for?”, Lambda first checks that the service is enabled and validates the request. It verifies Cloudflare Turnstile on the server, then admits the visitor through DynamoDB. A deterministic reply can return early. Otherwise, a supported question can hit the answer cache before the service fetches public knowledge from S3. On the generation path, it counts tokens for the prepared payload, reserves capacity transactionally, and submits the same payload to Amazon Nova Lite through Bedrock. It validates the reply and only tries to cache a complete answer to an eligible question.",
+        text: "For custom questions, the React and TypeScript interface is designed to send the question through API Gateway to a Python Lambda. Terraform defines the AWS infrastructure. For “What is FileSling for?”, Lambda first checks that the service is enabled and validates the request. It verifies Cloudflare Turnstile on the server, then admits the visitor through DynamoDB. A deterministic reply can return early. Otherwise, a supported question can hit the answer cache before the service fetches public knowledge from S3. On the generation path, it reserves capacity transactionally and submits the bounded request to Amazon Nova Lite through Bedrock. It validates the reply and only tries to cache a complete answer to an eligible question.",
         illustration: "alfred-flow",
       },
       {
@@ -107,15 +107,15 @@ export const caseStudies = {
       },
       {
         title: "Bounding the expensive path",
-        text: "I bound input and output tokens and check remaining execution time before expensive steps, including crossing into a new accounting hour. The cache is reserved for a small set of standard public questions, and revisions of the model, prompt, or knowledge separate answer keys. Cache hits skip token counting and generation. A failed token check can return a local fallback, while rate limits and provider errors give the interface a reason to offer the project links. Budget alerts help monitor spending. Reservations govern generation attempts, while other services and billing behavior remain outside those allowances.",
+        text: "I bound input and output tokens and check remaining execution time before expensive steps, including crossing into a new accounting hour. The cache is reserved for a small set of standard public questions, and revisions of the model, prompt, or knowledge separate answer keys. Cache hits skip generation. Rate limits and provider errors leave the reviewed answers and project links available. Budget alerts help monitor spending. Reservations govern generation attempts, while other services and billing behavior remain outside those allowances.",
       },
       {
         title: "What Alfred can read",
         text: "The generation path reads a revision-pinned object of curated public portfolio records from S3. It ranks records by matches in titles, summaries, and topic terms, then sends up to three public summaries with the question. The request contains the visitor's question and selected public context, so the interface asks visitors to leave out confidential information. Coverage is limited to the curated records and their wording. The model can still return an inaccurate answer, and I use the project pages as the reference.",
       },
       {
-        title: "What I can verify offline",
-        text: "The source and offline tests describe the admission, cache, reservation, and fallback paths. Live token-count compatibility, cloud permissions, billing coverage, and service availability require separate verification. The live demo remains paused. The portfolio and the request scenarios on this page are available independently of Bedrock.",
+        title: "Reviewed answers on the portfolio",
+        text: "The questions below have reviewed answers and links to the relevant work. They are part of the page itself. The request walkthroughs illustrate how the separate custom question service handles verification, caching, and model requests.",
       },
       {
         title: "When the model couldn't count tokens",
